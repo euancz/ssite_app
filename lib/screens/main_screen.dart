@@ -91,14 +91,31 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _openAccount() async {
-    final action = await showModalBottomSheet<_AccountAction>(
+    final action = await showDialog<_AccountAction>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      constraints: const BoxConstraints(maxWidth: 480),
-      builder: (_) =>
-          _MemberAccount(profile: _profile, showSite: _api.supportsWebsite),
+      barrierColor: Colors.transparent,
+      builder: (ctx) => Align(
+        alignment: Alignment.topRight,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 72, 12, 12),
+          child: Material(
+            elevation: 8,
+            color: Colors.white,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: const BorderSide(color: line),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: _MemberAccount(
+                profile: _profile,
+                showSite: _api.supportsWebsite,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
     if (!mounted) return;
     if (action == _AccountAction.signOut) {
@@ -304,7 +321,7 @@ class _GridPainter extends CustomPainter {
   const _GridPainter();
   @override
   void paint(Canvas canvas, Size size) {
-    final pen = Paint()..color = const Color(0x0617324D);
+    final pen = Paint()..color = const Color(0x0D17324D);
     for (double x = 0; x < size.width; x += 24) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), pen);
     }

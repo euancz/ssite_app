@@ -55,10 +55,21 @@ class _NewsCard extends StatelessWidget {
                   style: const TextStyle(color: muted, fontSize: 12),
                 ),
                 TextButton.icon(
-                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    minimumSize: const Size(44, 44),
+                  ),
                   onPressed: () => _openPost(context, post),
                   iconAlignment: IconAlignment.end,
-                  icon: const Icon(Icons.chevron_right, size: 18),
+                  icon: const CircleAvatar(
+                    radius: 14,
+                    backgroundColor: Color(0xFFEAF8FD),
+                    child: Icon(
+                      Icons.arrow_forward,
+                      size: 16,
+                      color: Color(0xFF155571),
+                    ),
+                  ),
                   label: const Text('Read more'),
                 ),
               ],

@@ -1,11 +1,15 @@
 part of '../main_screen.dart';
 
 class _InfoCard extends StatelessWidget {
-  const _InfoCard({required this.title, required this.text});
+  const _InfoCard({
+    required this.title,
+    required this.text,
+    this.mission = false,
+  });
   final String title, text;
+  final bool mission;
   @override
   Widget build(BuildContext context) {
-    final mission = title == 'Mission';
     const curve = Radius.circular(36);
     return Container(
       margin: const EdgeInsets.only(bottom: 28),

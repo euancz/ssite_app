@@ -184,7 +184,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           'SSITE at Mabalacat City College',
                         ),
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 9,
                           letterSpacing: 1.3,
                           fontWeight: FontWeight.w600,
                         ),
@@ -208,10 +208,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             ],
                           ),
                           style: TextStyle(
-                            fontSize: 42,
+                            fontSize: (MediaQuery.sizeOf(context).width * .10)
+                                .clamp(42.0, 58.0)
+                                .toDouble(),
                             letterSpacing: -1.8,
-                            height: 1.08,
-                            fontWeight: FontWeight.w700,
+                            height: 1.12,
+                            fontWeight: FontWeight.w600,
                             color: navy,
                           ),
                         ),
@@ -248,42 +250,58 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(height: 16),
                       ],
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 48),
-                          child: OutlinedButton.icon(
-                            onPressed: _openingSignIn
-                                ? null
-                                : _signInWithMicrosoft,
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: navy,
-                              side: const BorderSide(color: Color(0xFFA4B9C4)),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(6),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            child: OutlinedButton.icon(
+                              onPressed: _openingSignIn
+                                  ? null
+                                  : _signInWithMicrosoft,
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor: navy,
+                                side: const BorderSide(
+                                  color: Color(0xFFA4B9C4),
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                              ),
+                              icon: _openingSignIn
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: navy,
+                                      ),
+                                    )
+                                  : const _MicrosoftMark(),
+                              label: Text(
+                                context.copy(
+                                  'landing-welcome',
+                                  'sign_in_button',
+                                  'Sign in with Microsoft',
+                                ),
+                                style: TextStyle(fontWeight: FontWeight.w700),
                               ),
                             ),
-                            icon: _openingSignIn
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: navy,
-                                    ),
-                                  )
-                                : const _MicrosoftMark(),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: () => jump(mobile),
+                            icon: const Icon(Icons.download_outlined, size: 16),
                             label: Text(
                               context.copy(
                                 'landing-welcome',
-                                'sign_in_button',
-                                'Sign in with Microsoft',
+                                'mobile_button',
+                                'Get the app',
                               ),
-                              style: TextStyle(fontWeight: FontWeight.w700),
                             ),
                           ),
-                        ),
+                        ],
                       ),
                       const SizedBox(height: 14),
                       Text(
@@ -316,83 +334,118 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: Container(
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              border: Border.all(color: navy),
+                              border: Border.all(
+                                color: const Color(0xFFB5B7AD),
+                              ),
                               borderRadius: BorderRadius.circular(4),
                               boxShadow: const [
-                                BoxShadow(color: navy, offset: Offset(4, 4)),
+                                BoxShadow(color: navy, offset: Offset(5, 5)),
                               ],
                             ),
-                            child: CustomPaint(
-                              painter: _LoginGridPainter(),
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  22,
-                                  20,
-                                  22,
-                                  14,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            "${context.copy('landing-welcome', 'poster_name_line_one', 'STUDENT SOCIETY IN')}\n${context.copy('landing-welcome', 'poster_name_line_two', 'INFORMATION TECHNOLOGY EDUCATION')}",
-                                            style: TextStyle(
-                                              fontSize: 8,
-                                              letterSpacing: .6,
-                                              fontWeight: FontWeight.w600,
-                                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                22,
+                                20,
+                                22,
+                                14,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          "${context.copy('landing-welcome', 'poster_name_line_one', 'STUDENT SOCIETY IN')}\n${context.copy('landing-welcome', 'poster_name_line_two', 'INFORMATION TECHNOLOGY EDUCATION')}",
+                                          style: TextStyle(
+                                            fontSize: 8,
+                                            letterSpacing: .6,
+                                            fontWeight: FontWeight.w600,
                                           ),
                                         ),
-                                        context.sectionImage(
-                                          'landing-welcome',
-                                          'poster_logo_image',
-                                          'assets/images/ssite-badge.png',
-                                          width: 32,
-                                          height: 32,
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 12),
-                                    Text(
-                                      context.copy(
+                                      ),
+                                      context.sectionImage(
                                         'landing-welcome',
-                                        'poster_initials',
-                                        'SSITE',
+                                        'poster_logo_image',
+                                        'assets/images/ssite-badge.png',
+                                        width: 32,
+                                        height: 32,
                                       ),
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 82,
-                                        height: 1.05,
-                                        letterSpacing: -4,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    context.sectionImage(
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    context.copy(
                                       'landing-welcome',
-                                      'mascot_image',
-                                      'assets/images/rawri-26-27-community.jpg',
-                                      height: 190,
-                                      fit: BoxFit.contain,
-                                      semanticLabel: context.copy(
-                                        'landing-welcome',
-                                        'mascot_description',
-                                        'SSITE wolf mascot in a hoodie',
-                                      ),
+                                      'poster_initials',
+                                      'SSITE',
                                     ),
-                                    const Divider(),
-                                    Text(
-                                      "${context.copy('landing-welcome', 'motto_line_one', 'Different minds.')} ${context.copy('landing-welcome', 'motto_line_two', 'One pack.')}",
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 82,
+                                      height: 1.05,
+                                      letterSpacing: -4,
+                                      fontWeight: FontWeight.w600,
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                  context.sectionImage(
+                                    'landing-welcome',
+                                    'mascot_image',
+                                    'assets/images/rawri-26-27-community.jpg',
+                                    height: 190,
+                                    fit: BoxFit.contain,
+                                    semanticLabel: context.copy(
+                                      'landing-welcome',
+                                      'mascot_description',
+                                      'SSITE wolf mascot in a hoodie',
+                                    ),
+                                  ),
+                                  const Divider(),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              context.copy(
+                                                'landing-welcome',
+                                                'motto_line_one',
+                                                'Different minds.',
+                                              ),
+                                              style: const TextStyle(
+                                                fontSize: 10,
+                                              ),
+                                            ),
+                                            Text(
+                                              context.copy(
+                                                'landing-welcome',
+                                                'motto_line_two',
+                                                'One pack.',
+                                              ),
+                                              style: const TextStyle(
+                                                fontSize: 22,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 16),
+                                      Flexible(
+                                        child: Text(
+                                          "${context.copy('landing-welcome', 'campus_initials', 'MCC')}\n${context.copy('landing-welcome', 'campus_program', 'Information Technology')}",
+                                          textAlign: TextAlign.right,
+                                          style: const TextStyle(
+                                            fontSize: 7,
+                                            letterSpacing: .4,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
                           ),
@@ -411,6 +464,49 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                   ),
                 ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Divider(),
+                  Row(
+                    children: [
+                      context.sectionImage(
+                        'landing-welcome',
+                        'campus_logo_image',
+                        'assets/images/mcc-badge.png',
+                        width: 30,
+                        height: 30,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          context.copy(
+                            'landing-welcome',
+                            'campus_name',
+                            'Mabalacat City College',
+                          ),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    context.copy(
+                      'landing-welcome',
+                      'campus_description',
+                      'The official SSITE community website',
+                    ),
+                    style: const TextStyle(fontSize: 10, color: muted),
+                  ),
+                ],
               ),
             ),
             ColoredBox(
@@ -497,74 +593,100 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
             ),
-            Padding(
+            Material(
               key: mobile,
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    context.copy('landing-app', 'heading', 'SSITE mobile app'),
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  Text(
-                    context.copy(
-                      'landing-app',
-                      'description',
-                      'Use your MCC Microsoft account to access SSITE updates and resources on your phone.',
-                    ),
-                  ),
-                  if (context.sections case final sections?) ...[
-                    for (final feature in [
-                      'stories_feature',
-                      'records_feature',
-                      'officers_feature',
-                    ])
-                      ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.check),
-                        title: Text(sections.value('landing-app', feature)),
+              color: const Color(0xFF173B4B),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 44,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      context.copy(
+                        'landing-app',
+                        'heading',
+                        'SSITE mobile app',
                       ),
-                    if (Uri.tryParse(
-                          sections.value('landing-app', 'download_url'),
-                        )
-                        case final Uri url
-                        when ['http', 'https'].contains(url.scheme) &&
-                            url.hasAuthority)
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.download_outlined),
-                        label: Text(
-                          sections.value('landing-app', 'download_button'),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.headlineSmall?.copyWith(color: Colors.white),
+                    ),
+                    Text(
+                      context.copy(
+                        'landing-app',
+                        'description',
+                        'Use your MCC Microsoft account to access SSITE updates and resources on your phone.',
+                      ),
+                      style: const TextStyle(
+                        color: Color(0xFFD0E1E9),
+                        height: 1.85,
+                      ),
+                    ),
+                    if (context.sections case final sections?) ...[
+                      for (final feature in [
+                        'stories_feature',
+                        'records_feature',
+                        'officers_feature',
+                      ])
+                        ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          iconColor: Colors.white,
+                          textColor: Colors.white,
+                          leading: Icon(switch (feature) {
+                            'stories_feature' => Icons.article_outlined,
+                            'records_feature' => Icons.folder_outlined,
+                            _ => Icons.groups_outlined,
+                          }),
+                          title: Text(sections.value('landing-app', feature)),
                         ),
-                        onPressed: () async {
-                          try {
-                            if (await launchUrl(
-                              url,
-                              mode: LaunchMode.externalApplication,
-                            ))
-                              return;
-                          } catch (_) {}
-                          if (context.mounted)
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Could not open the app download.',
+                      if (Uri.tryParse(
+                            sections.value('landing-app', 'download_url'),
+                          )
+                          case final Uri url
+                          when ['http', 'https'].contains(url.scheme) &&
+                              url.hasAuthority)
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.download_outlined),
+                          label: Text(
+                            sections.value('landing-app', 'download_button'),
+                          ),
+                          onPressed: () async {
+                            try {
+                              if (await launchUrl(
+                                url,
+                                mode: LaunchMode.externalApplication,
+                              ))
+                                return;
+                            } catch (_) {}
+                            if (context.mounted)
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Could not open the app download.',
+                                  ),
                                 ),
-                              ),
-                            );
-                        },
+                              );
+                          },
+                        ),
+                    ],
+                    if (context.sections != null) const _PhonePreview(),
+                    if (widget.onPolicies != null)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton(
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: widget.onPolicies,
+                          child: Text('Terms of Service and Privacy Policy'),
+                        ),
                       ),
                   ],
-                  if (widget.onPolicies != null)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton(
-                        onPressed: widget.onPolicies,
-                        child: Text('Terms of Service and Privacy Policy'),
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
             if (context.sections case final sections?) ...[
@@ -573,55 +695,90 @@ class _LoginScreenState extends State<LoginScreen> {
                 'landing-policies',
                 'landing-join',
               ])
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        sections.value(section, 'heading'),
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        sections.value(
-                          section,
-                          section == 'landing-join'
-                              ? 'description'
-                              : 'introduction',
+                Material(
+                  color: section == 'landing-join'
+                      ? const Color(0xFFE7F3F8)
+                      : Colors.white,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 36, 20, 44),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          sections.value(section, 'heading'),
+                          style: Theme.of(context).textTheme.headlineSmall,
                         ),
-                      ),
-                      if (section == 'landing-getting-started')
-                        for (final topic in ['account', 'profile', 'browse'])
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(
-                              sections.value(section, topic + '_heading'),
+                        const SizedBox(height: 8),
+                        Text(
+                          sections.value(
+                            section,
+                            section == 'landing-join'
+                                ? 'description'
+                                : 'introduction',
+                          ),
+                        ),
+                        if (section == 'landing-getting-started')
+                          for (final topic in ['account', 'profile', 'browse'])
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                sections.value(section, topic + '_heading'),
+                              ),
+                              subtitle: Text(
+                                sections.value(
+                                  section,
+                                  topic + '_instructions',
+                                ),
+                              ),
                             ),
-                            subtitle: Text(
-                              sections.value(section, topic + '_instructions'),
+                        if (section == 'landing-policies')
+                          for (final policy in [
+                            (
+                              sections.value(section, 'acceptable_use_heading'),
+                              sections.value(section, 'acceptable_use_text'),
+                            ),
+                            (
+                              sections.value('policies', 'terms_heading'),
+                              [
+                                sections.value('policies', 'terms_text'),
+                                sections.value('policies', 'account_security'),
+                                sections.value('policies', 'contact_email'),
+                              ].join(' '),
+                            ),
+                            (
+                              sections.value('policies', 'privacy_heading'),
+                              [
+                                for (final k in [
+                                  'account_data',
+                                  'profile_data',
+                                  'privacy_contact',
+                                  'contact_email',
+                                ])
+                                  sections.value('policies', k),
+                              ].join(' '),
+                            ),
+                          ])
+                            ExpansionTile(
+                              tilePadding: EdgeInsets.zero,
+                              title: Text(policy.$1),
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: Text(policy.$2),
+                                ),
+                              ],
+                            ),
+                        if (section == 'landing-join')
+                          FilledButton(
+                            onPressed: _openingSignIn
+                                ? null
+                                : _signInWithMicrosoft,
+                            child: Text(
+                              sections.value(section, 'sign_in_button'),
                             ),
                           ),
-                      if (section == 'landing-policies')
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            sections.value(section, 'acceptable_use_heading'),
-                          ),
-                          subtitle: Text(
-                            sections.value(section, 'acceptable_use_text'),
-                          ),
-                        ),
-                      if (section == 'landing-join')
-                        FilledButton(
-                          onPressed: _openingSignIn
-                              ? null
-                              : _signInWithMicrosoft,
-                          child: Text(
-                            sections.value(section, 'sign_in_button'),
-                          ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
             ],
@@ -633,23 +790,135 @@ class _LoginScreenState extends State<LoginScreen> {
   );
 }
 
-class _LoginGridPainter extends CustomPainter {
-  const _LoginGridPainter();
+class _PhonePreview extends StatelessWidget {
+  const _PhonePreview();
   @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0x183A9EAE)
-      ..strokeWidth = 1;
-    for (double x = 0; x < size.width; x += 20) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-    }
-    for (double y = 0; y < size.height; y += 20) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-    }
+  Widget build(BuildContext context) {
+    final sections = context.sections!;
+    String copy(String field) => sections.value('landing-app', field);
+    return Column(
+      children: [
+        const SizedBox(height: 36),
+        ExcludeSemantics(
+          child: Container(
+            width: 250,
+            padding: const EdgeInsets.fromLTRB(8, 11, 8, 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FCFE),
+              border: Border.all(width: 3, color: const Color(0xFFA8C1CC)),
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  width: 44,
+                  height: 5,
+                  margin: const EdgeInsets.only(bottom: 8),
+                  decoration: BoxDecoration(
+                    color: navy,
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                ),
+                ColoredBox(
+                  color: accent,
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Row(
+                      children: [
+                        context.sectionImage(
+                          'landing-app',
+                          'preview_logo_image',
+                          'assets/images/ssite_logo_cropped.png',
+                          width: 28,
+                          height: 28,
+                        ),
+                        const SizedBox(width: 7),
+                        Expanded(
+                          child: Text(
+                            copy('preview_initials'),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 21,
+                            ),
+                          ),
+                        ),
+                        const Icon(Icons.notifications_outlined, size: 16),
+                      ],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(15, 18, 15, 9),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        copy('preview_eyebrow'),
+                        style: const TextStyle(fontSize: 8, letterSpacing: .8),
+                      ),
+                      Text(
+                        copy('preview_title'),
+                        style: const TextStyle(fontSize: 20, height: 1.2),
+                      ),
+                      Text(
+                        copy('preview_accent'),
+                        style: const TextStyle(
+                          fontSize: 36,
+                          height: 1.2,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      context.sectionImage(
+                        'landing-app',
+                        'preview_mascot_image',
+                        'assets/images/rawri-26-27-community.jpg',
+                        height: 108,
+                        fit: BoxFit.contain,
+                      ),
+                      Text(
+                        copy('preview_heading'),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      for (final item in [
+                        (Icons.explore_outlined, 'discover_label'),
+                        (Icons.folder_outlined, 'documents_label'),
+                        (Icons.receipt_long_outlined, 'transparency_label'),
+                      ])
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Row(
+                            children: [
+                              Icon(item.$1, size: 15),
+                              const SizedBox(width: 9),
+                              Expanded(
+                                child: Text(
+                                  copy(item.$2),
+                                  style: const TextStyle(fontSize: 10),
+                                ),
+                              ),
+                              const Icon(Icons.chevron_right, size: 15),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          copy('preview_caption'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.white, fontSize: 11),
+        ),
+      ],
+    );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _MicrosoftMark extends StatelessWidget {

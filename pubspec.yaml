@@ -75,6 +75,7 @@ flutter:
   assets:
     - assets/site_sections.json
     - assets/heroes/
+    - assets/icons/
     - assets/images/ssite_logo.png
     - assets/images/ssite_logo_cropped.png
     - assets/images/SSITE4k3k.png
@@ -120,6 +121,10 @@ flutter:
     - family: Poppins
       fonts:
         - asset: assets/fonts/Poppins-Regular.ttf
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-ExtraBold.ttf
+          weight: 800
         - asset: assets/fonts/Poppins-SemiBold.ttf
           weight: 600
         - asset: assets/fonts/Poppins-Bold.ttf

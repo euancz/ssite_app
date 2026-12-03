@@ -22,11 +22,13 @@ ThemeData buildAppTheme() => ThemeData(
   textTheme: const TextTheme(
     headlineSmall: TextStyle(
       fontSize: 24,
+      letterSpacing: -.6,
       height: 1.3,
       fontWeight: FontWeight.w700,
     ),
     titleLarge: TextStyle(
       fontSize: 20,
+      letterSpacing: -.5,
       height: 1.35,
       fontWeight: FontWeight.w600,
     ),
@@ -54,6 +56,23 @@ ThemeData buildAppTheme() => ThemeData(
       fontWeight: FontWeight.w600,
     ),
   ).apply(fontFamily: 'Poppins', bodyColor: ink, displayColor: ink),
+  filledButtonTheme: FilledButtonThemeData(
+    style: FilledButton.styleFrom(
+      backgroundColor: navy,
+      foregroundColor: Colors.white,
+      minimumSize: const Size(44, 44),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+    ),
+  ),
+  outlinedButtonTheme: OutlinedButtonThemeData(
+    style: OutlinedButton.styleFrom(
+      foregroundColor: navy,
+      backgroundColor: Colors.white,
+      minimumSize: const Size(44, 44),
+      side: const BorderSide(color: Color(0xFFC5D9E5)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+    ),
+  ),
   cardTheme: CardThemeData(
     color: Colors.white,
     elevation: 0,

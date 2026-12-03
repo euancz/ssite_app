@@ -1,15 +1,16 @@
 import 'site_content.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/material.dart';
 
 import '../app_theme.dart';
 
 /// Keep the order, labels, colors and 768px breakpoint in sync with the CMS.
 const cmsDestinations = [
-  (label: 'Home', icon: Icons.home_outlined),
-  (label: 'Discover', icon: Icons.explore_outlined),
-  (label: 'Transparency', icon: Icons.receipt_long_outlined),
-  (label: 'Documents', icon: Icons.folder_outlined),
-  (label: 'About us', icon: Icons.info_outline),
+  (label: 'Home', icon: 'home'),
+  (label: 'Discover', icon: 'compass'),
+  (label: 'Transparency', icon: 'receipt'),
+  (label: 'Documents', icon: 'folder'),
+  (label: 'About us', icon: 'info'),
 ];
 
 class CmsNavigation extends StatelessWidget {
@@ -71,7 +72,7 @@ class CmsNavigation extends StatelessWidget {
     BuildContext context,
     int index,
     bool small,
-    ({String label, IconData icon}) destination,
+    ({String label, String icon}) destination,
   ) {
     final selected = selectedIndex == index;
     final count = unread[destination.label.toLowerCase()] ?? 0;
@@ -99,14 +100,27 @@ class CmsNavigation extends StatelessWidget {
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Badge.count(
-                    count: count,
-                    isLabelVisible: count > 0,
-                    child: Icon(
-                      destination.icon,
-                      color: const Color(0xFF063847),
-                      size: 22,
-                    ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      SvgPicture.asset(
+                        'assets/icons/${destination.icon}.svg',
+                        width: 22,
+                        height: 22,
+                      ),
+                      if (count > 0)
+                        const Positioned(
+                          top: 2,
+                          right: 8,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Color(0xFF155571),
+                              shape: BoxShape.circle,
+                            ),
+                            child: SizedBox.square(dimension: 7),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 2),

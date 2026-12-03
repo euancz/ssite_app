@@ -379,11 +379,7 @@ class _CmsPageState extends State<CmsPage> {
             ),
           ),
           const SizedBox(height: 32),
-          const ExpansionTile(
-            title: Text('Contact SSITE'),
-            leading: Icon(Icons.contact_mail_outlined),
-            children: [CmsFooter()],
-          ),
+          const CmsFooter(),
         ],
       ),
     );
@@ -515,6 +511,7 @@ class _CmsPageState extends State<CmsPage> {
 
   List<Widget> _aboutContent(CmsAbout data) => [
     _InfoCard(
+      mission: true,
       title: context.copy('about-mission', 'heading', 'Mission'),
       text: context.copy(
         'about-mission',

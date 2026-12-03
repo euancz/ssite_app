@@ -33,6 +33,7 @@ class _AccountToolsState extends State<AccountTools> {
   final history = <String>[];
   late Future<_Data> page = load();
   final filters = <String, String>{};
+  List<_Data> workspaceLinks = [];
   Future<_Data> load() async {
     if (path == 'onboarding') {
       final policies = await widget.api.policyText();
@@ -56,7 +57,20 @@ class _AccountToolsState extends State<AccountTools> {
       };
     }
     try {
-      return await widget.api.toolPage(path, filters);
+      final requestedPath = path;
+      final result = await widget.api.toolPage(requestedPath, filters);
+      if (requestedPath == 'workspace') {
+        workspaceLinks = [
+          for (final row in (result['items'] as List).cast<_Data>())
+            if (row['path'] != null)
+              row
+            else if (row['rows'] is List)
+              ...(row['rows'] as List).cast<_Data>().where(
+                (item) => item['path'] != null,
+              ),
+        ];
+      }
+      return result;
     } on CmsUnauthorized {
       widget.onUnauthorized();
       rethrow;
@@ -386,9 +400,88 @@ class _AccountToolsState extends State<AccountTools> {
         final data = snap.data,
             ready = snap.connectionState == ConnectionState.done;
         return Scaffold(
+          backgroundColor: const Color(0xFFF5F8FB),
+          drawer: widget.path != 'workspace' || workspaceLinks.isEmpty
+              ? null
+              : Drawer(
+                  backgroundColor: Colors.white,
+                  child: SafeArea(
+                    child: ListView(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Row(
+                            children: [
+                              Image.asset(
+                                'assets/images/ssite_logo_cropped.png',
+                                width: 44,
+                                height: 44,
+                              ),
+                              const SizedBox(width: 12),
+                              const Text(
+                                'SSITE',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Divider(height: 1),
+                        for (final link in [
+                          <String, dynamic>{
+                            'path': 'workspace',
+                            'title': 'Workspace',
+                          },
+                          ...workspaceLinks,
+                        ])
+                          Builder(
+                            builder: (ctx) => ListTile(
+                              selected: path == link['path'],
+                              selectedTileColor: const Color(0xFFEAF7FD),
+                              title: Text(link['title']),
+                              onTap: () {
+                                Navigator.pop(ctx);
+                                if (path != link['path']) go(link['path']);
+                              },
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
           appBar: AppBar(
-            title: Text(data?['title'] ?? 'SSITE'),
+            backgroundColor: Colors.white,
+            toolbarHeight: 60,
+            shape: const Border(bottom: BorderSide(color: Color(0xFFDCE7EE))),
+            title: Row(
+              children: [
+                Image.asset(
+                  'assets/images/ssite_logo_cropped.png',
+                  width: 36,
+                  height: 36,
+                ),
+                const SizedBox(width: 10),
+                const Flexible(
+                  child: Text('SSITE', overflow: TextOverflow.ellipsis),
+                ),
+              ],
+            ),
             actions: [
+              if (widget.path == 'workspace') ...[
+                if (Navigator.canPop(context))
+                  IconButton(
+                    tooltip: 'View site',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.open_in_new),
+                  ),
+                IconButton(
+                  tooltip: 'Notifications',
+                  onPressed: () => go('notifications'),
+                  icon: const Icon(Icons.notifications_outlined),
+                ),
+              ],
               if (path.startsWith('sections/'))
                 IconButton(
                   tooltip: 'Reload saved section',
@@ -414,8 +507,16 @@ class _AccountToolsState extends State<AccountTools> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(snap.error.toString()),
-                      TextButton(
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Text(
+                          snap.error is FormatException
+                              ? (snap.error as FormatException).message
+                              : 'Could not load this page.',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      FilledButton(
                         onPressed: () => go(path),
                         child: const Text('Retry'),
                       ),
@@ -433,6 +534,19 @@ class _AccountToolsState extends State<AccountTools> {
                             ScrollViewKeyboardDismissBehavior.onDrag,
                         padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
                         children: [
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              data!['title'] ?? 'SSITE',
+                              style: const TextStyle(
+                                fontSize: 28,
+                                height: 1.3,
+                                letterSpacing: -.7,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const Divider(height: 32),
                           if (path == 'users' ||
                               path == 'drafts' ||
                               data?['filters'] != null)
@@ -472,7 +586,7 @@ class _AccountToolsState extends State<AccountTools> {
                                 ],
                               ),
                             ),
-                          if ((data!['items'] as List).isEmpty)
+                          if ((data['items'] as List).isEmpty)
                             const Padding(
                               padding: EdgeInsets.all(20),
                               child: Text(

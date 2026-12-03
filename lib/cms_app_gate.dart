@@ -1,3 +1,4 @@
+import 'widgets/cms_footer.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -109,19 +110,72 @@ class _CmsAppGateState extends State<CmsAppGate> {
   }
 
   Future<void> policies() async {
-    final text = await api.policyText();
+    await api.siteSections.loadDefaults();
     if (!mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Terms of service and privacy policy'),
-        content: SingleChildScrollView(child: Text(text)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
+    final sections = api.siteSections;
+    String policy(String key) => sections.value('policies', key);
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (ctx) => Scaffold(
+          backgroundColor: Colors.white,
+          appBar: AppBar(
+            title: Text(sections.value('landing-header', 'initials')),
           ),
-        ],
+          body: SafeArea(
+            top: false,
+            child: ListView(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 36, 20, 48),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        policy('page_heading'),
+                        style: Theme.of(ctx).textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 20),
+                      for (final item in [
+                        (
+                          policy('terms_heading'),
+                          [
+                            policy('terms_text'),
+                            "${policy('account_security')} ${policy('contact_email')}.",
+                          ],
+                        ),
+                        (
+                          policy('privacy_heading'),
+                          [
+                            policy('account_data'),
+                            policy('profile_data'),
+                            "${policy('privacy_contact')} ${policy('contact_email')}.",
+                          ],
+                        ),
+                      ])
+                        ExpansionTile(
+                          initiallyExpanded: true,
+                          tilePadding: EdgeInsets.zero,
+                          title: Text(item.$1),
+                          children: [
+                            for (final paragraph in item.$2)
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: SelectableText(paragraph),
+                                ),
+                              ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+                const CmsFooter(section: 'landing-footer'),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

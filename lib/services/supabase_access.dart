@@ -1,5 +1,7 @@
 part of 'cms_api.dart';
 
+
+
 String projectUrl = const String.fromEnvironment('SSITE_SUPABASE_URL');
 String publishableKey = const String.fromEnvironment('SSITE_SUPABASE_ANON_KEY');
 const _publicBucket = String.fromEnvironment(
