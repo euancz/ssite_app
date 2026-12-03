@@ -8,8 +8,11 @@ class CmsFooter extends StatelessWidget {
   const CmsFooter({super.key, this.section = 'app-footer'});
   final String section;
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: const Color(0xff8ad5f4),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      color: Color(0xff8ad5f4),
+      border: Border(top: BorderSide(color: blue, width: 2)),
+    ),
     child: SafeArea(
       top: false,
       child: Padding(
@@ -23,8 +26,8 @@ class CmsFooter extends StatelessWidget {
                   section,
                   'organization_logo_image',
                   'assets/images/ssite_logo_cropped.png',
-                  width: 54,
-                  height: 54,
+                  width: 64,
+                  height: 64,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -32,8 +35,8 @@ class CmsFooter extends StatelessWidget {
                     "${context.copy(section, 'organization_line_one', 'STUDENT SOCIETY IN INFORMATION')} ${context.copy(section, 'organization_line_two', 'TECHNOLOGY EDUCATION')}",
                     style: TextStyle(
                       fontSize: 14,
-                      height: 1.2,
-                      fontWeight: FontWeight.bold,
+                      height: 1.4,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -60,8 +63,8 @@ class CmsFooter extends StatelessWidget {
                       'ssite': 'society_logo_image',
                     }[item]!,
                     'assets/images/$item-badge.png',
-                    height: 52,
-                    width: 52,
+                    height: 64,
+                    width: 64,
                   ),
               ],
             ),
@@ -128,6 +131,12 @@ class CmsFooter extends StatelessWidget {
                   label: Text(item.$2),
                 ),
               ),
+            const Divider(height: 36, color: blue, thickness: 2),
+            Text(
+              '? ${DateTime.now().year} Student Society in Information Technology Education, Mabalacat City College',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+            ),
           ],
         ),
       ),

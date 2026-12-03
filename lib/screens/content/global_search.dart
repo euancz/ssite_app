@@ -130,13 +130,24 @@ class _GlobalSearchState extends State<_GlobalSearch> {
     final sections = _section == null ? _searchSections.keys : [_section!];
     return Scaffold(
       appBar: AppBar(
-        title: Text(context.copy('search', 'heading', 'Search SSITE')),
+        title: Text(context.copy('app-header', 'initials', 'SSITE')),
       ),
       body: SafeArea(
         top: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
+            _Heading(context.copy('search', 'heading', 'Search SSITE')),
+            Text(
+              _query.length >= 2
+                  ? 'Results for ?$_query?'
+                  : context.copy(
+                      'search',
+                      'description',
+                      'Search published SSITE content.',
+                    ),
+            ),
+            const SizedBox(height: 16),
             TextField(
               controller: _input,
               autofocus: true,
@@ -184,25 +195,26 @@ class _GlobalSearchState extends State<_GlobalSearch> {
                 onRetry: () => _search(_query),
               ),
             if (!_failed && _posts.isNotEmpty) ...[
-              DropdownButtonFormField<String>(
-                key: ValueKey(_section),
-                isExpanded: true,
-                initialValue: _section ?? '',
-                decoration: const InputDecoration(labelText: 'Result type'),
-                items: [
-                  const DropdownMenuItem(value: '', child: Text('All results')),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: Text(
+                      'All (${_officers.length + _posts.values.fold<int>(0, (total, page) => total + page.total)})',
+                    ),
+                    selected: _section == null,
+                    onSelected: (_) => setState(() => _section = null),
+                  ),
                   for (final e in _searchSections.entries)
-                    DropdownMenuItem(
-                      value: e.key,
-                      child: Text(
+                    ChoiceChip(
+                      label: Text(
                         '${e.value} (${e.key == 'officers' ? _officers.length : _posts[e.key]?.total ?? 0})',
                       ),
+                      selected: _section == e.key,
+                      onSelected: (_) => setState(() => _section = e.key),
                     ),
                 ],
-                onChanged: (value) => setState(
-                  () =>
-                      _section = value == null || value.isEmpty ? null : value,
-                ),
               ),
               const SizedBox(height: 16),
               if (!sections.any(

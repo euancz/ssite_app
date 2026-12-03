@@ -69,45 +69,36 @@ class _MemberAccount extends StatelessWidget {
     top: false,
     child: ListView(
       shrinkWrap: true,
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+      padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
       children: [
         ValueListenableBuilder<MemberProfile?>(
           valueListenable: profile,
           builder: (context, member, _) => Container(
-            padding: const EdgeInsets.fromLTRB(16, 24, 16, 20),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFFEAF7FC), Color(0xFFD5EDF9)],
-              ),
-              border: Border.all(color: line),
-              borderRadius: BorderRadius.circular(20),
+            padding: const EdgeInsets.all(16),
+            decoration: const BoxDecoration(
+              color: Color(0xFFF4F8FA),
+              border: Border(bottom: BorderSide(color: line)),
             ),
-            child: Column(
+            child: Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
+                _MemberAvatar(profile: member, size: 44),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        member?.name ?? 'SSITE member',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      if (member?.email case final email?)
+                        Text(
+                          email,
+                          style: const TextStyle(color: muted, fontSize: 12),
+                        ),
+                    ],
                   ),
-                  child: _MemberAvatar(profile: member, size: 52),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  member?.name ?? 'SSITE member',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                if (member?.email case final email?) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    email,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: muted, fontSize: 12),
-                  ),
-                ],
               ],
             ),
           ),

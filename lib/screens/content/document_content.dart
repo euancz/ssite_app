@@ -10,33 +10,42 @@ class _DocumentTile extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        InkWell(
+          onTap: () => _openPost(context, post),
+          child: SizedBox(height: 216, child: _DocumentPreview(post: post)),
+        ),
         Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                post.category?.isNotEmpty == true
-                    ? post.category!
-                    : 'Uncategorized',
-                style: Theme.of(context).textTheme.labelLarge,
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFB9EDFC),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  child: Text(
+                    post.category?.isNotEmpty == true
+                        ? post.category!
+                        : 'Uncategorized',
+                    style: const TextStyle(fontSize: 10),
+                  ),
+                ),
               ),
-              const SizedBox(height: 8),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.description_outlined,
-                    color: Color(0xff155571),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      post.title,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 14),
+              Text(
+                post.title,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  height: 1.2,
+                  letterSpacing: -.6,
+                ),
               ),
               const SizedBox(height: 12),
               if (post.academicYear?.isNotEmpty == true)
@@ -67,6 +76,52 @@ class _DocumentTile extends StatelessWidget {
   );
 }
 
+class _DocumentPreview extends StatelessWidget {
+  const _DocumentPreview({required this.post});
+  final CmsPost post;
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = ColoredBox(
+      color: const Color(0xFFEAF7FB),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Image.asset(
+            'assets/images/ssite_logo_cropped.png',
+            width: 60,
+            height: 60,
+          ),
+          const SizedBox(height: 12),
+          const Text('SSITE Official Document'),
+          const SizedBox(height: 8),
+          const Text(
+            'Open document for details',
+            style: TextStyle(fontSize: 12, color: muted),
+          ),
+        ],
+      ),
+    );
+    final url = post.fileUrl;
+    if (url == null || CmsApi.instance.bearer == null) return fallback;
+    return PdfDocumentViewBuilder.uri(
+      Uri.parse(url),
+      headers: CmsApi.instance.headersForUrl(url),
+      preferRangeAccess: true,
+      loadingBuilder: (_) => fallback,
+      errorBuilder: (_, _, _) => fallback,
+      builder: (_, document) => document == null || document.pages.isEmpty
+          ? fallback
+          : PdfPageView(
+              document: document,
+              pageNumber: 1,
+              maximumDpi: 96,
+              alignment: Alignment.topCenter,
+            ),
+    );
+  }
+}
+
 class _TransactionTable extends StatelessWidget {
   const _TransactionTable({required this.posts, this.filtered = false});
   final List<CmsPost> posts;
@@ -78,7 +133,8 @@ class _TransactionTable extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 13,
+          fontSize: heading ? 10 : 13,
+          color: heading ? muted : ink,
           fontWeight: heading ? FontWeight.w700 : FontWeight.w400,
         ),
       ),
@@ -93,19 +149,21 @@ class _TransactionTable extends StatelessWidget {
           Table(
             defaultVerticalAlignment: TableCellVerticalAlignment.middle,
             columnWidths: const {
-              0: FlexColumnWidth(44),
-              1: FlexColumnWidth(28),
-              2: FlexColumnWidth(28),
+              0: FlexColumnWidth(54),
+              1: FlexColumnWidth(27),
+              2: FlexColumnWidth(19),
             },
             border: const TableBorder(
               horizontalInside: BorderSide(color: line),
             ),
             children: [
               TableRow(
-                decoration: const BoxDecoration(color: Color(0xffc7ecf9)),
+                decoration: const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: Color(0xFFAAB9C2))),
+                ),
                 children: [
                   for (final title in ['Event title', 'Date', 'Amount'])
-                    cell(title, heading: true),
+                    cell(title.toUpperCase(), heading: true),
                 ],
               ),
               for (final post in posts)
