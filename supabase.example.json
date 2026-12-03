@@ -1,0 +1,4 @@
+{
+  "SSITE_SUPABASE_URL": "https://YOUR_PROJECT_REF.supabase.co",
+  "SSITE_SUPABASE_ANON_KEY": "sb_publishable_<YOUR_PUBLISHABLE_KEY>"
+}

@@ -35,3 +35,7 @@ flutter build apk --release --no-pub
 ```
 
 The APK is written to `build/app/outputs/flutter-apk/app-release.apk`. The Gradle configuration uses the local Android debug signing identity for evaluation. To run directly on a connected device, use `flutter run`. The same first-launch configuration screen is available in a fresh build. Keep database passwords, S3 credentials, secret keys, and Microsoft client secrets on the server.
+
+## Example first-launch settings
+
+See supabase.example.json for the two fields. Replace YOUR_PROJECT_REF with your Supabase project reference and replace the example key with the complete publishable key from your project's API Keys settings. Enter these two values on the APK's connection screen.

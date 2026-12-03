@@ -45,9 +45,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
           sudo chmod 666 /dev/kvm
           image="system-images;android-30;google_apis;x86_64"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "$image" "emulator"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "$image" "emulator" "platform-tools"
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n evaluation -k "$image"
           "$ANDROID_HOME/emulator/emulator" -avd evaluation -no-window -no-audio -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
           adb wait-for-device
