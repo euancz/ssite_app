@@ -1,0 +1,316 @@
+{
+  "landing-welcome": {
+    "label": "Landing / Welcome",
+    "fields": {
+      "mascot_description": "The SSITE teal wolf mascot in a hoodie",
+      "eyebrow": "SSITE at Mabalacat City College",
+      "headline": "Campus life.",
+      "accent_heading": "Closer to you.",
+      "description": "News, activities, and resources for the SSITE community at Mabalacat City College.",
+      "sign_in_button": "Sign in with Microsoft",
+      "mobile_button": "Mobile app",
+      "account_note": "Use your MCC Microsoft account to get started.",
+      "explore_link": "Explore SSITE",
+      "poster_name_line_one": "STUDENT SOCIETY IN",
+      "poster_name_line_two": "INFORMATION TECHNOLOGY EDUCATION",
+      "poster_initials": "SSITE",
+      "motto_line_one": "Different minds.",
+      "motto_line_two": "One pack.",
+      "campus_initials": "MCC",
+      "campus_program": "INFORMATION TECHNOLOGY",
+      "caption": "Student Society in Information Technology Education",
+      "campus_name": "Mabalacat City College",
+      "campus_description": "The official SSITE community website",
+      "poster_logo_image": "images/ssite - revamp logo 2.png",
+      "mascot_image": "images/rawri-26-27-community.jpg",
+      "campus_logo_image": "images/MCC LOGO 1.png"
+    }
+  },
+  "landing-community": {
+    "label": "Landing / Community",
+    "fields": {
+      "heading": "What you’ll find on SSITE",
+      "introduction": "Sign in with your MCC Microsoft account to explore the site.",
+      "articles_title": "Articles",
+      "articles_description": "SSITE announcements, news, and student stories.",
+      "activities_title": "Activities & achievements",
+      "activities_description": "Upcoming events and student accomplishments.",
+      "documents_title": "Documents",
+      "documents_description": "Files organized by category, semester, and academic year.",
+      "transparency_title": "Transparency",
+      "transparency_description": "SSITE financial reports and supporting records."
+    }
+  },
+  "landing-app": {
+    "label": "Landing / App",
+    "fields": {
+      "download_url": "",
+      "heading": "SSITE mobile app",
+      "description": "Use your MCC Microsoft account to access SSITE updates and resources on your phone.",
+      "stories_feature": "Articles, activities, and achievements",
+      "records_feature": "Documents and financial reports",
+      "officers_feature": "SSITE officers and organization information",
+      "download_button": "Download SSITE app",
+      "installation_note": "Sign in with your MCC Microsoft account after installing.",
+      "unavailable_button": "App download coming soon",
+      "browser_note": "You can access SSITE now in your mobile browser.",
+      "browser_link": "Continue in your browser",
+      "preview_initials": "SSITE",
+      "preview_eyebrow": "YOUR CAMPUS COMMUNITY",
+      "preview_title": "Welcome to",
+      "preview_accent": "SSITE.",
+      "preview_heading": "Explore your community",
+      "discover_label": "Discover",
+      "documents_label": "Documents",
+      "transparency_label": "Transparency",
+      "home_label": "Home",
+      "about_label": "About us",
+      "preview_caption": "SSITE mobile app · Illustrative preview",
+      "preview_logo_image": "images/ssite - revamp logo 2.png",
+      "preview_mascot_image": "images/rawri-26-27-community.jpg"
+    }
+  },
+  "landing-getting-started": {
+    "label": "Landing / Getting Started",
+    "fields": {
+      "eyebrow": "GETTING STARTED",
+      "heading": "First time here?",
+      "introduction": "You only need your school Microsoft account. There’s no separate SSITE password to create.",
+      "account_heading": "Choose your school account",
+      "account_instructions": "If Microsoft shows a personal account, choose another account and enter your MCC email.",
+      "profile_heading": "Set up your profile",
+      "profile_instructions": "On your first visit, upload a profile photo and agree to the Terms of Service and Privacy Policy.",
+      "browse_heading": "Browse the community",
+      "browse_instructions": "Read updates on Home, find activities in Discover, or open Documents and Transparency."
+    }
+  },
+  "landing-policies": {
+    "label": "Landing / Policies",
+    "fields": {
+      "eyebrow": "USING SSITE",
+      "heading": "Terms & privacy",
+      "introduction": "Read the site rules and learn how SSITE handles your account information.",
+      "acceptable_use_heading": "Acceptable use",
+      "acceptable_use_text": "Use your own MCC Microsoft account and provide accurate profile information. Treat other members respectfully. Do not share someone else’s personal information without permission, post harmful or misleading material, or attempt to access accounts and records you are not authorized to view."
+    }
+  },
+  "landing-join": {
+    "label": "Landing / Join",
+    "fields": {
+      "heading": "Your community is here.",
+      "description": "Sign in with your MCC Microsoft account.",
+      "sign_in_button": "Sign in with Microsoft"
+    }
+  },
+  "home-banner": {
+    "label": "Home / Banner",
+    "fields": {
+      "heading": "SSITE",
+      "campus": "Mabalacat City College",
+      "description": "Catch up on campus stories, student activities, and achievements.",
+      "browse_button": "Browse posts",
+      "updates_link": "Latest updates",
+      "caption": "Student Society in Information Technology Education",
+      "logo_image": "images/SSITE LOGO.png"
+    }
+  },
+  "home-welcome": {
+    "label": "Home / Welcome",
+    "fields": {
+      "mascot_description": "SSITE wolf mascot wearing a hoodie",
+      "eyebrow": "Student Society in Information Technology Education",
+      "heading": "Welcome to the SSITE Community!",
+      "description": "Welcome to the official website of the Student Society in Information Technology Education (SSITE) of Mabalacat City College. Stay connected with our latest announcements, activities, articles, and achievements as we bring IT students together through collaboration, innovation, and meaningful experiences.",
+      "mascot_image": "images/rawri-community-cutout.png"
+    }
+  },
+  "home-news": {
+    "label": "Home / News",
+    "fields": {
+      "heading": "What's New at SSITE"
+    }
+  },
+  "home-leaders": {
+    "label": "Home / Leaders",
+    "fields": {
+      "heading": "Meet the Leaders of SSITE!",
+      "description": "Meet the SSITE-MCC student leaders dedicated to serving the IT community, bringing ideas to life, and creating meaningful opportunities for students."
+    }
+  },
+  "home-sponsors": {
+    "label": "Home / Sponsors",
+    "fields": {
+      "heading": "The Network Behind SSITE",
+      "description": "Recognizing the partners and sponsors whose support, collaboration, and shared vision help SSITE create meaningful opportunities for IT students and the community."
+    }
+  },
+  "about": {
+    "label": "About / Introduction",
+    "fields": {
+      "eyebrow": "About the organization",
+      "title": "Get to know SSITE",
+      "description": "Discover who we are, what we stand for, and the vision that brings our community of aspiring IT professionals together."
+    }
+  },
+  "about-mission": {
+    "label": "About / Mission",
+    "fields": {
+      "heading": "Mission",
+      "description": "SSITE provides hands-on, research-based, and values-centered learning experiences, equipping students with the skills needed to excel in both local and global IT industries while fulfilling their social responsibilities."
+    }
+  },
+  "about-vision": {
+    "label": "About / Vision",
+    "fields": {
+      "heading": "Vision",
+      "description": "SSITE aims to cultivate competitive Information Technology professionals capable of thriving in both local and international IT industries while upholding ethical standards."
+    }
+  },
+  "discover": {
+    "label": "Discover / Introduction",
+    "fields": {
+      "eyebrow": "Articles • Activities • Achievements",
+      "title": "Stories & Highlights",
+      "description": "Discover the stories, activities, and achievements that highlight our students’ creativity, experiences, and accomplishments."
+    }
+  },
+  "documents": {
+    "label": "Documents / Introduction",
+    "fields": {
+      "eyebrow": "Documents • Records • Archives",
+      "title": "Official records",
+      "description": "Browse SSITE’s official documents and organizational records in one accessible location."
+    }
+  },
+  "transparency": {
+    "label": "Transparency / Introduction",
+    "fields": {
+      "register_heading": "Transactions",
+      "eyebrow": "Financial transparency • Accountability • Trust",
+      "title": "Funds with purpose",
+      "description": "Explore SSITE’s financial records, expense reports, and liquidation documents to see how organization funds are managed and utilized."
+    }
+  },
+  "articles": {
+    "label": "Articles / Introduction",
+    "fields": {
+      "title": "Articles",
+      "description": "Read and manage SSITE articles."
+    }
+  },
+  "activities": {
+    "label": "Activities / Introduction",
+    "fields": {
+      "title": "Activities",
+      "description": "Read and manage SSITE activities."
+    }
+  },
+  "achievements": {
+    "label": "Achievements / Introduction",
+    "fields": {
+      "title": "Achievements",
+      "description": "Read and manage SSITE achievements."
+    }
+  },
+  "policies": {
+    "label": "Terms and privacy",
+    "fields": {
+      "page_heading": "Terms & privacy",
+      "terms_heading": "Terms of service",
+      "terms_text": "SSITE provides organization updates, activities, and resources for the MCC community. Use the site and its materials for their intended school and organization purposes. Respect authorship and any restrictions shown on documents. Publishing and administrative tools are limited to assigned roles.",
+      "account_security": "Keep your account secure and sign out on shared devices. Report incorrect content or account concerns to",
+      "privacy_heading": "Privacy policy",
+      "account_data": "SSITE uses your name, school email, and Microsoft account identifier to identify your account. Microsoft handles your Microsoft password.",
+      "profile_data": "SSITE creates your account and saves your profile photo after you agree to the Terms of Service and Privacy Policy. If you decline during setup, SSITE discards the pending sign-in. Session cookies keep you signed in.",
+      "privacy_contact": "You can manage your photo in profile settings. Older accounts may also contain student details submitted under the previous profile setup. For privacy questions or requests to access, correct, or remove account data, contact",
+      "contact_email": "ssite@gmail.com"
+    }
+  },
+  "landing-footer": {
+    "label": "Public footer",
+    "fields": {
+      "organization_line_one": "STUDENT SOCIETY IN INFORMATION",
+      "organization_line_two": "TECHNOLOGY EDUCATION",
+      "description": "The student organization for Information Technology at Mabalacat City College.",
+      "contact_heading": "Contact Us",
+      "address": "Dolores, Mabalacat City College",
+      "facebook_label": "SSITE on Facebook",
+      "return_link": "Back to top",
+      "organization_logo_image": "images/SSITE LOGO.png",
+      "institute_logo_image": "images/ICS LOGO 1.png",
+      "college_logo_image": "images/MCC LOGO 1.png",
+      "society_logo_image": "images/ssite - revamp logo 2.png",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Mabalacat%20City%20College%20Dolores",
+      "facebook_url": "https://www.facebook.com/ICSSSITE",
+      "contact_email": "ssite@gmail.com"
+    }
+  },
+  "app-footer": {
+    "label": "Community footer",
+    "fields": {
+      "organization_line_one": "STUDENT SOCIETY IN INFORMATION",
+      "organization_line_two": "TECHNOLOGY EDUCATION",
+      "description": "The Official Organization of Information Technology Education in MCC",
+      "contact_heading": "Contact Us",
+      "address": "Dolores, Mabalacat City College",
+      "facebook_label": "SSITE on Facebook",
+      "organization_logo_image": "images/SSITE LOGO.png",
+      "institute_logo_image": "images/ICS LOGO 1.png",
+      "college_logo_image": "images/MCC LOGO 1.png",
+      "society_logo_image": "images/ssite - revamp logo 2.png",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=Mabalacat%20City%20College%20Dolores",
+      "facebook_url": "https://www.facebook.com/ICSSSITE",
+      "contact_email": "ssite@gmail.com"
+    }
+  },
+  "landing-header": {
+    "label": "Public header",
+    "fields": {
+      "brand_line_one": "STUDENT SOCIETY IN INFORMATION",
+      "brand_line_two": "TECHNOLOGY EDUCATION",
+      "initials": "SSITE",
+      "campus": "Mabalacat City College",
+      "logo_image": "images/SSITE LOGO.png",
+      "community_link": "Community",
+      "mobile_link": "Mobile app",
+      "policies_link": "Policies",
+      "sign_in_link": "Sign in"
+    }
+  },
+  "app-header": {
+    "label": "Community header",
+    "fields": {
+      "brand_line_one": "STUDENT SOCIETY IN INFORMATION",
+      "brand_line_two": "TECHNOLOGY EDUCATION",
+      "initials": "SSITE",
+      "campus": "Mabalacat City College",
+      "logo_image": "images/SSITE LOGO.png"
+    }
+  },
+  "navigation": {
+    "label": "Main navigation",
+    "fields": {
+      "home": "Home",
+      "discover": "Discover",
+      "transparency": "Transparency",
+      "documents": "Documents",
+      "about": "About us"
+    }
+  },
+  "about-officers": {
+    "label": "About / Officers and history",
+    "fields": {
+      "roster_heading": "SSITE Officers A.Y.",
+      "history_heading": "Leadership History"
+    }
+  },
+  "search": {
+    "label": "Search / Introduction",
+    "fields": {
+      "heading": "Search SSITE",
+      "description": "Find articles, activities, achievements, and more.",
+      "search_label": "Search all content",
+      "search_hint": "Enter at least 2 characters. A new search includes all content types."
+    }
+  }
+}
