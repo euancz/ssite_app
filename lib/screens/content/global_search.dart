@@ -20,6 +20,7 @@ class _GlobalSearch extends StatefulWidget {
 class _GlobalSearchState extends State<_GlobalSearch> {
   final _input = TextEditingController();
   String _query = '';
+  Timer? _typing;
   String? _section;
   Map<String, CmsPostPage> _posts = {};
   List<CmsOfficer> _officers = [];
@@ -29,15 +30,18 @@ class _GlobalSearchState extends State<_GlobalSearch> {
 
   @override
   void dispose() {
+    _typing?.cancel();
     _input.dispose();
     super.dispose();
   }
 
   Future<void> _search(String query) async {
+    _typing?.cancel();
     final request = ++_request;
     final term = query.trim();
     setState(() {
       _query = term;
+      _section = null;
       _posts = {};
       _officers = [];
       _failed = false;
@@ -51,21 +55,39 @@ class _GlobalSearchState extends State<_GlobalSearch> {
       final posts = <String, CmsPostPage>{};
       await Future.wait([
         for (final module in modules)
-          widget.api.postsPage(module, query: term).then((result) {
-            posts[module] = result;
-          }),
+          widget.api
+              .postsPage(
+                module,
+                query: term,
+                filters: const {'global': '1'},
+                includeOptions: false,
+              )
+              .then((result) {
+                posts[module] = result;
+              }),
         aboutRequest.then((about) {
           if (!mounted || request != _request) return;
           final words = term.toLowerCase().split(RegExp(r'\s+'));
-          final officers = <CmsOfficer>[
-            ...about.officers,
-            ...about.history.values.expand((term) => term),
-          ];
+          final roster = {
+            ...about.history,
+            if (!about.history.containsKey(about.academicYear))
+              about.academicYear: about.officers,
+          };
           setState(() {
-            _officers = officers.where((officer) {
-              final text = '${officer.name} ${officer.position}'.toLowerCase();
-              return words.every(text.contains);
-            }).toList();
+            _officers = [
+              for (final year in roster.entries)
+                for (final officer in year.value)
+                  if (words.every(
+                    '${officer.name} ${officer.position} ${year.key}'
+                        .toLowerCase()
+                        .contains,
+                  ))
+                    CmsOfficer(
+                      name: officer.name,
+                      position: '${officer.position} \u00b7 ${year.key}',
+                      photoUrl: officer.photoUrl,
+                    ),
+            ];
           });
         }),
       ]);
@@ -85,6 +107,8 @@ class _GlobalSearchState extends State<_GlobalSearch> {
         module,
         query: _query,
         page: current.currentPage + 1,
+        filters: const {'global': '1'},
+        includeOptions: false,
       );
       if (!mounted || request != _request) return;
       setState(
@@ -105,7 +129,9 @@ class _GlobalSearchState extends State<_GlobalSearch> {
   Widget build(BuildContext context) {
     final sections = _section == null ? _searchSections.keys : [_section!];
     return Scaffold(
-      appBar: AppBar(title: const Text('Search SSITE')),
+      appBar: AppBar(
+        title: Text(context.copy('search', 'heading', 'Search SSITE')),
+      ),
       body: SafeArea(
         top: false,
         child: ListView(
@@ -117,7 +143,11 @@ class _GlobalSearchState extends State<_GlobalSearch> {
               maxLength: 100,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                labelText: 'Search all content',
+                labelText: context.copy(
+                  'search',
+                  'search_label',
+                  'Search all content',
+                ),
                 counterText: '',
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.search),
@@ -128,11 +158,25 @@ class _GlobalSearchState extends State<_GlobalSearch> {
                   },
                 ),
               ),
+              onChanged: (value) {
+                _typing?.cancel();
+                ++_request;
+                _typing = Timer(
+                  const Duration(milliseconds: 350),
+                  () => _search(value),
+                );
+              },
               onSubmitted: _search,
             ),
             const SizedBox(height: 12),
             if (_query.runes.length < 2)
-              const Text('Enter at least two characters to search.'),
+              Text(
+                context.copy(
+                  'search',
+                  'search_hint',
+                  'Enter at least two characters to search.',
+                ),
+              ),
             if (_loading) const LinearProgressIndicator(),
             if (_failed)
               _Failure(
@@ -148,7 +192,12 @@ class _GlobalSearchState extends State<_GlobalSearch> {
                 items: [
                   const DropdownMenuItem(value: '', child: Text('All results')),
                   for (final e in _searchSections.entries)
-                    DropdownMenuItem(value: e.key, child: Text(e.value)),
+                    DropdownMenuItem(
+                      value: e.key,
+                      child: Text(
+                        '${e.value} (${e.key == 'officers' ? _officers.length : _posts[e.key]?.total ?? 0})',
+                      ),
+                    ),
                 ],
                 onChanged: (value) => setState(
                   () =>
@@ -164,7 +213,7 @@ class _GlobalSearchState extends State<_GlobalSearch> {
                 const _Empty('No matching results.'),
               for (final section in sections)
                 if (section == 'officers' && _officers.isNotEmpty) ...[
-                  const _Heading('Officers'),
+                  _Heading('Officers'),
                   _Officers(officers: _officers),
                 ] else if (_posts[section] case final page?
                     when page.items.isNotEmpty) ...[
@@ -192,7 +241,7 @@ class _GlobalSearchState extends State<_GlobalSearch> {
                   if (_section != null && page.hasMore)
                     OutlinedButton(
                       onPressed: _loading ? null : () => _more(section, page),
-                      child: const Text('Load more'),
+                      child: Text('Load more'),
                     ),
                 ],
             ],

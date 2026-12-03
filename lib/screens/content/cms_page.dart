@@ -27,12 +27,16 @@ class _CmsPageState extends State<CmsPage> {
   String _module = 'all';
   String _sort = 'recent';
   String _category = '', _semester = '', _academicYear = '';
+  String _timeframe = '';
+  bool get storyLibrary =>
+      const {'activities', 'articles', 'achievements'}.contains(widget.kind);
   String _period = '', _event = '', _reportYear = '';
   Map<String, List<String>> _filterOptions = {};
   Map<String, String> get _feedFilters => {
     if (_category.isNotEmpty) 'category': _category,
     if (_semester.isNotEmpty) 'semester': _semester,
     if (_academicYear.isNotEmpty) 'academic_year': _academicYear,
+    if (_timeframe.isNotEmpty) 'timeframe': _timeframe,
     if (_period.isNotEmpty) 'period': _period,
     if (_event.isNotEmpty) 'event': _event,
     if (_reportYear.isNotEmpty) 'year': _reportYear,
@@ -274,7 +278,7 @@ class _CmsPageState extends State<CmsPage> {
                     }
                   },
                 ),
-                if (compact) const SizedBox(height: 24) else _intro(),
+                _intro(),
                 SizedBox(key: _newsAnchor),
               ],
             )
@@ -287,7 +291,18 @@ class _CmsPageState extends State<CmsPage> {
                     horizontal: compact ? 16 : 20,
                     vertical: compact ? 22 : 24,
                   ),
-                  child: CmsHero(name: name, label: title),
+                  child: storyLibrary
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.copy(name, 'title', name),
+                              style: Theme.of(context).textTheme.headlineMedium,
+                            ),
+                            Text(context.copy(name, 'description', '')),
+                          ],
+                        )
+                      : CmsHero(name: name, label: title),
                 ),
               ),
             ),
@@ -299,6 +314,51 @@ class _CmsPageState extends State<CmsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (kind == 'discover')
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: PopupMenuButton<String>(
+                          tooltip: 'Browse a collection',
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Text('Browse collections'),
+                          ),
+                          itemBuilder: (_) => [
+                            for (final type in [
+                              'articles',
+                              'activities',
+                              'achievements',
+                            ])
+                              PopupMenuItem(
+                                value: type,
+                                child: Text(
+                                  context.copy(
+                                    type,
+                                    'title',
+                                    type[0].toUpperCase() + type.substring(1),
+                                  ),
+                                ),
+                              ),
+                          ],
+                          onSelected: (type) => Navigator.push(
+                            context,
+                            MaterialPageRoute<void>(
+                              builder: (ctx) => Scaffold(
+                                appBar: AppBar(
+                                  title: Text(
+                                    context.copy(type, 'title', type),
+                                  ),
+                                ),
+                                body: CmsPage(
+                                  kind: type,
+                                  api: _api,
+                                  onSelect: widget.onSelect,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     if (kind != 'home' && kind != 'about') ..._filters(),
                     if (_loading)
                       const Padding(
@@ -349,11 +409,17 @@ class _CmsPageState extends State<CmsPage> {
               child: SizedBox(height: 3),
             ),
             const SizedBox(height: 32),
-            Image.asset(
+            context.sectionImage(
+              'home-welcome',
+              'mascot_image',
               'assets/images/rawri-community-cutout.png',
               height: 176,
               fit: BoxFit.contain,
-              semanticLabel: 'SSITE wolf mascot wearing a hoodie',
+              semanticLabel: context.copy(
+                'home-welcome',
+                'mascot_description',
+                'SSITE wolf mascot wearing a hoodie',
+              ),
             ),
             const SizedBox(height: 16),
             Center(
@@ -364,13 +430,21 @@ class _CmsPageState extends State<CmsPage> {
                   child: Column(
                     children: [
                       Text(
-                        'Welcome to the SSITE Community!',
+                        context.copy(
+                          'home-welcome',
+                          'heading',
+                          'Welcome to the SSITE Community!',
+                        ),
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
                       const SizedBox(height: 10),
-                      const Text(
-                        'Welcome to the official website of the Student Society in Information Technology Education (SSITE) of Mabalacat City College. Stay connected with our latest announcements, activities, articles, and achievements as we bring IT students together through collaboration, innovation, and meaningful experiences.',
+                      Text(
+                        context.copy(
+                          'home-welcome',
+                          'description',
+                          'Welcome to the official website of the Student Society in Information Technology Education (SSITE) of Mabalacat City College. Stay connected with our latest announcements, activities, articles, and achievements as we bring IT students together through collaboration, innovation, and meaningful experiences.',
+                        ),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: Color(0xFF063847),
@@ -390,7 +464,7 @@ class _CmsPageState extends State<CmsPage> {
   );
 
   List<Widget> _homeContent(CmsHome data) => [
-    const _Heading("What's New at SSITE"),
+    _Heading(context.copy('home-news', 'heading', "What's New at SSITE")),
     for (final post in [
       ...data.articles,
       ...data.activities,
@@ -405,24 +479,32 @@ class _CmsPageState extends State<CmsPage> {
       alignment: Alignment.centerRight,
       child: TextButton.icon(
         onPressed: () => widget.onSelect(1),
-        label: const Text('Discover more'),
+        label: Text('Discover more'),
         icon: const Icon(Icons.arrow_forward, size: 18),
       ),
     ),
     const SizedBox(height: 24),
-    const _Heading('Meet the SSITE Leaders'),
+    _Heading(context.copy('home-leaders', 'heading', 'Meet the SSITE Leaders')),
+    if (context.sections != null)
+      Text(context.sections!.value('home-leaders', 'description')),
     if (data.officers.isEmpty)
       const _Empty('Our current leaders will be announced soon.')
     else
       _Officers(officers: data.officers),
     TextButton(
       onPressed: () => widget.onSelect(4),
-      child: const Text('About the organization'),
+      child: Text('About the organization'),
     ),
     const SizedBox(height: 24),
-    const _Heading('The Network Behind SSITE'),
-    const Text(
-      'Recognizing the partners and sponsors whose support, collaboration, and shared vision help SSITE create meaningful opportunities for IT students and the community.',
+    _Heading(
+      context.copy('home-sponsors', 'heading', 'The Network Behind SSITE'),
+    ),
+    Text(
+      context.copy(
+        'home-sponsors',
+        'description',
+        'Recognizing the partners and sponsors whose support, collaboration, and shared vision help SSITE create meaningful opportunities for IT students and the community.',
+      ),
       style: TextStyle(color: muted, height: 1.7, fontSize: 14),
     ),
     const SizedBox(height: 16),
@@ -432,25 +514,35 @@ class _CmsPageState extends State<CmsPage> {
   ];
 
   List<Widget> _aboutContent(CmsAbout data) => [
-    const _InfoCard(
-      title: 'Mission',
-      text:
-          'SSITE provides hands-on, research-based, and values-centered learning experiences, equipping students with the skills needed to excel in both local and global IT industries while fulfilling their social responsibilities.',
+    _InfoCard(
+      title: context.copy('about-mission', 'heading', 'Mission'),
+      text: context.copy(
+        'about-mission',
+        'description',
+        'SSITE provides hands-on, research-based, and values-centered learning experiences, equipping students with the skills needed to excel in both local and global IT industries while fulfilling their social responsibilities.',
+      ),
     ),
-    const _InfoCard(
-      title: 'Vision',
-      text:
-          'SSITE aims to cultivate competitive Information Technology professionals capable of thriving in both local and international IT industries while upholding ethical standards.',
+    _InfoCard(
+      title: context.copy('about-vision', 'heading', 'Vision'),
+      text: context.copy(
+        'about-vision',
+        'description',
+        'SSITE aims to cultivate competitive Information Technology professionals capable of thriving in both local and international IT industries while upholding ethical standards.',
+      ),
     ),
     const SizedBox(height: 16),
-    _Heading('SSITE Officers A.Y. ${data.academicYear}'),
+    _Heading(
+      '${context.copy('about-officers', 'roster_heading', 'SSITE Officers A.Y.')} ${data.academicYear}',
+    ),
     if (data.officers.isEmpty)
       _Empty('Officers for A.Y. ${data.academicYear} will be announced soon.')
     else
       _Officers(officers: data.officers),
     if (data.history.isNotEmpty) ...[
       const SizedBox(height: 24),
-      const _Heading('Leadership History'),
+      _Heading(
+        context.copy('about-officers', 'history_heading', 'Leadership History'),
+      ),
       for (final year in data.history.entries)
         Card(
           child: ExpansionTile(
@@ -466,44 +558,15 @@ class _CmsPageState extends State<CmsPage> {
         ),
     ],
     const SizedBox(height: 24),
-    const Card(
+    Card(
       child: ExpansionTile(
-        title: Text('Terms & privacy'),
+        title: Text(
+          context.copy('policies', 'page_heading', 'Terms & privacy'),
+        ),
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Acceptable use',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Use SSITE and its materials for their intended school and organization purposes. Respect authorship and document restrictions. Publishing and administrative tools are limited to assigned roles.',
-                ),
-                SizedBox(height: 12),
-                Text(
-                  'Terms of service',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Keep your account secure and sign out on shared devices. Report incorrect content or account concerns to ssite@gmail.com.',
-                ),
-                SizedBox(height: 12),
-                Text(
-                  'Privacy policy',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'SSITE uses your name, school email, and Microsoft account identifier to identify your account. Microsoft handles your Microsoft password. You can manage your photo and account details through profile settings.',
-                ),
-                SizedBox(height: 12),
-              ],
-            ),
+            padding: const EdgeInsets.all(16),
+            child: Text((context.sections ?? _api.siteSections).policyText),
           ),
         ],
       ),
@@ -577,6 +640,7 @@ class _CmsPageState extends State<CmsPage> {
             _search.clear();
             _category = _semester = _academicYear = _period = _event =
                 _reportYear = '';
+            _timeframe = '';
             _module = 'all';
             _sort = 'recent';
             reload();
@@ -632,6 +696,18 @@ class _CmsPageState extends State<CmsPage> {
                       'activities': 'Activities',
                       'achievements': 'Achievements',
                     }),
+                  if (storyLibrary)
+                    field(
+                      'Category',
+                      'category',
+                      options('category', 'All categories'),
+                    ),
+                  if (widget.kind == 'activities')
+                    field('Event dates', 'timeframe', const {
+                      '': 'All dates',
+                      'upcoming': 'Upcoming',
+                      'past': 'Past',
+                    }),
                   if (reports)
                     field(
                       'Event name',
@@ -658,6 +734,16 @@ class _CmsPageState extends State<CmsPage> {
                     'recent': 'Newest added',
                     'oldest': 'Oldest added',
                     'title': 'Title (A to Z)',
+                    if (!discover &&
+                        (_filterOptions['engagement'] ?? []).contains('liked'))
+                      'liked': 'Most liked',
+                    if (!discover &&
+                        (_filterOptions['engagement'] ?? []).contains('viewed'))
+                      'viewed': 'Most viewed',
+                    if (widget.kind == 'activities') ...{
+                      'event_soonest': 'Event date (soonest)',
+                      'event_latest': 'Event date (latest)',
+                    },
                     if (reports) ...{
                       'report_soonest': 'Report date (oldest first)',
                       'report_latest': 'Report date (newest first)',
@@ -685,7 +771,7 @@ class _CmsPageState extends State<CmsPage> {
                       options('category', 'All categories'),
                     ),
                   ],
-                  if (!discover)
+                  if (reports || widget.kind == 'documents')
                     field('Semester', 'semester', const {
                       '': 'All semesters',
                       '1': '1st Semester',
@@ -711,6 +797,7 @@ class _CmsPageState extends State<CmsPage> {
     if (!mounted || apply != true) return;
     _module = draft['type']!;
     _sort = draft['sort']!;
+    _timeframe = draft['timeframe'] ?? '';
     _period = draft['period'] ?? '';
     _category = draft['category'] ?? '';
     _semester = draft['semester'] ?? '';

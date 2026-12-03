@@ -45,7 +45,10 @@ class _CmsAppGateState extends State<CmsAppGate> {
       loading = session != null;
       needsProfile = false;
     });
-    if (session == null) return;
+    if (session == null) {
+      unawaited(api.refreshSections().catchError((Object _) {}));
+      return;
+    }
     try {
       var profile = await api.currentUser();
       if (profile['linked'] != true) {
@@ -59,6 +62,7 @@ class _CmsAppGateState extends State<CmsAppGate> {
       }
       if (mounted && run == generation) {
         setState(() => needsProfile = profile['profile_complete'] != true);
+        unawaited(api.refreshSections().catchError((Object _) {}));
         if (!needsProfile)
           unawaited(api.cleanRetiredFiles().catchError((Object _) {}));
       }

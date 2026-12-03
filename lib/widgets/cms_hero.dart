@@ -1,3 +1,4 @@
+import 'site_content.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -17,7 +18,8 @@ class CmsHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.sizeOf(context).width < 768 && name != 'home') {
+    if ((MediaQuery.sizeOf(context).width < 768 || context.sections != null) &&
+        name != 'home') {
       return _MobileHero(name: name);
     }
     return Semantics(
@@ -114,7 +116,7 @@ class _MobileHero extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                eyebrow.toUpperCase(),
+                context.copy(name, 'eyebrow', eyebrow).toUpperCase(),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontFamily: 'Poppins',
@@ -128,7 +130,7 @@ class _MobileHero extends StatelessWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  title.toUpperCase(),
+                  context.copy(name, 'title', title).toUpperCase(),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Poppins',
@@ -141,7 +143,7 @@ class _MobileHero extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                description,
+                context.copy(name, 'description', description),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontFamily: 'Poppins',

@@ -34,7 +34,7 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
     await tester.pumpWidget(SSITEApp(client: client));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sign in with Microsoft'));
+    await tester.tap(find.text('Sign in with Microsoft').first);
     await tester.pumpAndSettle();
     expect(opened?.queryParameters['provider'], 'azure');
     expect(opened?.queryParameters['prompt'], 'login');
@@ -48,7 +48,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Campus life.\nCloser to you.'), findsOneWidget);
-    expect(find.text('Sign in with Microsoft'), findsOneWidget);
+    expect(find.text('Sign in with Microsoft'), findsNWidgets(2));
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(tester.takeException(), isNull);
 

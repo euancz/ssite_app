@@ -1,3 +1,4 @@
+import '../widgets/site_content.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -41,6 +42,8 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   int _tab = 0;
+  Map<String, int> unread = {};
+  int accountRequest = 0;
   late final _api = widget.api ?? CmsApi.instance;
   late final _profile = ValueNotifier<MemberProfile?>(widget.profile);
 
@@ -74,8 +77,12 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   Future<void> _loadAccount() async {
     if (!_api.supportsWebsite || widget.profile != null) return;
     try {
+      final request = ++accountRequest;
       final user = await _api.currentUser();
-      if (mounted) _profile.value = MemberProfile.fromCms(user);
+      if (!mounted || request != accountRequest) return;
+      _profile.value = MemberProfile.fromCms(user);
+      final counts = await _api.notificationCounts();
+      if (mounted && request == accountRequest) setState(() => unread = counts);
     } on CmsUnauthorized {
       if (mounted) _endSession();
     } catch (_) {
@@ -157,7 +164,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             : 24,
         title: Row(
           children: [
-            Image.asset(
+            context.sectionImage(
+              'app-header',
+              'logo_image',
               'assets/images/ssite_logo_cropped.png',
               width: logoSize,
               height: logoSize,
@@ -170,8 +179,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                   children: [
                     Text(
                       compact || constraints.maxWidth < 240
-                          ? 'SSITE'
-                          : 'STUDENT SOCIETY IN INFORMATION\nTECHNOLOGY EDUCATION',
+                          ? context.copy('app-header', 'initials', 'SSITE')
+                          : "${context.copy('app-header', 'brand_line_one', 'STUDENT SOCIETY IN INFORMATION')}\n${context.copy('app-header', 'brand_line_two', 'TECHNOLOGY EDUCATION')}",
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -180,8 +189,12 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                         height: 1.4,
                       ),
                     ),
-                    const Text(
-                      'Mabalacat City College',
+                    Text(
+                      context.copy(
+                        'app-header',
+                        'campus',
+                        'Mabalacat City College',
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 10, height: 1.5),
@@ -201,7 +214,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           if (_api.supportsWebsite)
             IconButton(
               tooltip: 'Notifications',
-              icon: const Icon(Icons.notifications_outlined),
+              icon: Badge.count(
+                count: unread['total'] ?? 0,
+                isLabelVisible: (unread['total'] ?? 0) > 0,
+                child: const Icon(Icons.notifications_outlined),
+              ),
               onPressed: () => _openTool(_AccountAction.notifications),
             ),
           IconButton(
@@ -222,6 +239,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: CmsNavigation(
+                    unread: unread,
                     selectedIndex: _tab,
                     onSelect: _select,
                     compact: false,
@@ -272,7 +290,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       ),
       bottomNavigationBar:
           compact && MediaQuery.viewInsetsOf(context).bottom == 0
-          ? CmsNavigation(selectedIndex: _tab, onSelect: _select)
+          ? CmsNavigation(
+              unread: unread,
+              selectedIndex: _tab,
+              onSelect: _select,
+            )
           : null,
     );
   }

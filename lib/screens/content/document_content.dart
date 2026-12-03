@@ -87,7 +87,9 @@ class _TransactionTable extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _Heading('Transactions'),
+          _Heading(
+            context.copy('transparency', 'register_heading', 'Transactions'),
+          ),
           Table(
             defaultVerticalAlignment: TableCellVerticalAlignment.middle,
             columnWidths: const {

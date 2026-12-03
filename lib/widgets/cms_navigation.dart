@@ -1,3 +1,4 @@
+import 'site_content.dart';
 import 'package:flutter/material.dart';
 
 import '../app_theme.dart';
@@ -17,11 +18,13 @@ class CmsNavigation extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelect,
     this.compact = true,
+    this.unread = const {},
   });
 
   final int selectedIndex;
   final ValueChanged<int> onSelect;
   final bool compact;
+  final Map<String, int> unread;
 
   @override
   Widget build(BuildContext context) {
@@ -36,9 +39,16 @@ class CmsNavigation extends StatelessWidget {
       children: [
         for (var index = 0; index < cmsDestinations.length; index++)
           if (compact)
-            Expanded(child: _destination(index, small, cmsDestinations[index]))
+            Expanded(
+              child: _destination(
+                context,
+                index,
+                small,
+                cmsDestinations[index],
+              ),
+            )
           else
-            _destination(index, false, cmsDestinations[index]),
+            _destination(context, index, false, cmsDestinations[index]),
       ],
     );
     return Material(
@@ -58,11 +68,13 @@ class CmsNavigation extends StatelessWidget {
   }
 
   Widget _destination(
+    BuildContext context,
     int index,
     bool small,
     ({String label, IconData icon}) destination,
   ) {
     final selected = selectedIndex == index;
+    final count = unread[destination.label.toLowerCase()] ?? 0;
     return Semantics(
       selected: selected,
       button: true,
@@ -87,10 +99,14 @@ class CmsNavigation extends StatelessWidget {
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Icon(
-                    destination.icon,
-                    color: const Color(0xFF063847),
-                    size: 22,
+                  child: Badge.count(
+                    count: count,
+                    isLabelVisible: count > 0,
+                    child: Icon(
+                      destination.icon,
+                      color: const Color(0xFF063847),
+                      size: 22,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -106,7 +122,11 @@ class CmsNavigation extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    destination.label,
+                    context.copy(
+                      'navigation',
+                      index == 4 ? 'about' : destination.label.toLowerCase(),
+                      destination.label,
+                    ),
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     style: TextStyle(

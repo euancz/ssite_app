@@ -1,10 +1,12 @@
+import 'site_content.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_theme.dart';
 
 class CmsFooter extends StatelessWidget {
-  const CmsFooter({super.key});
+  const CmsFooter({super.key, this.section = 'app-footer'});
+  final String section;
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: const Color(0xff8ad5f4),
@@ -17,15 +19,17 @@ class CmsFooter extends StatelessWidget {
           children: [
             Row(
               children: [
-                Image.asset(
+                context.sectionImage(
+                  section,
+                  'organization_logo_image',
                   'assets/images/ssite_logo_cropped.png',
                   width: 54,
                   height: 54,
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'STUDENT SOCIETY IN INFORMATION TECHNOLOGY EDUCATION',
+                    "${context.copy(section, 'organization_line_one', 'STUDENT SOCIETY IN INFORMATION')} ${context.copy(section, 'organization_line_two', 'TECHNOLOGY EDUCATION')}",
                     style: TextStyle(
                       fontSize: 14,
                       height: 1.2,
@@ -36,15 +40,25 @@ class CmsFooter extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            const Text(
-              'The student organization for Information Technology at Mabalacat City College.',
+            Text(
+              context.copy(
+                section,
+                'description',
+                'The student organization for Information Technology at Mabalacat City College.',
+              ),
             ),
             const SizedBox(height: 16),
             Wrap(
               spacing: 12,
               children: [
                 for (final item in ['ics', 'mcc', 'ssite'])
-                  Image.asset(
+                  context.sectionImage(
+                    section,
+                    {
+                      'ics': 'institute_logo_image',
+                      'mcc': 'college_logo_image',
+                      'ssite': 'society_logo_image',
+                    }[item]!,
                     'assets/images/$item-badge.png',
                     height: 52,
                     width: 52,
@@ -52,19 +66,38 @@ class CmsFooter extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 24),
-            Text('Contact Us', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              context.copy(section, 'contact_heading', 'Contact Us'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             for (final item in [
               (
                 Icons.location_on_outlined,
-                'Dolores, Mabalacat City College',
-                'https://www.google.com/maps/search/?api=1&query=Mabalacat%20City%20College%20Dolores',
+                context.copy(
+                  section,
+                  'address',
+                  'Dolores, Mabalacat City College',
+                ),
+                context.copy(
+                  section,
+                  'map_url',
+                  'https://www.google.com/maps/search/?api=1&query=Mabalacat%20City%20College%20Dolores',
+                ),
               ),
               (
                 Icons.facebook,
-                'SSITE on Facebook',
-                'https://www.facebook.com/ICSSSITE',
+                context.copy(section, 'facebook_label', 'SSITE on Facebook'),
+                context.copy(
+                  section,
+                  'facebook_url',
+                  'https://www.facebook.com/ICSSSITE',
+                ),
               ),
-              (Icons.mail_outline, 'ssite@gmail.com', 'mailto:ssite@gmail.com'),
+              (
+                Icons.mail_outline,
+                context.copy(section, 'contact_email', 'ssite@gmail.com'),
+                'mailto:${context.copy(section, 'contact_email', 'ssite@gmail.com')}',
+              ),
             ])
               Padding(
                 padding: const EdgeInsets.only(top: 8),

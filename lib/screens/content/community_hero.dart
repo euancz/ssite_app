@@ -22,14 +22,18 @@ class _CommunityHero extends StatelessWidget {
         ),
         icon: const Icon(Icons.arrow_forward, size: 17),
         iconAlignment: IconAlignment.end,
-        label: const Text('Browse posts'),
+        label: Text(
+          context.copy('home-banner', 'browse_button', 'Browse posts'),
+        ),
       ),
       TextButton.icon(
         onPressed: onUpdates,
         style: TextButton.styleFrom(foregroundColor: actionColor),
         icon: const Icon(Icons.keyboard_arrow_down, size: 18),
         iconAlignment: IconAlignment.end,
-        label: const Text('Latest updates'),
+        label: Text(
+          context.copy('home-banner', 'updates_link', 'Latest updates'),
+        ),
       ),
     ];
     return DecoratedBox(
@@ -65,7 +69,7 @@ class _CommunityHero extends StatelessWidget {
                         Semantics(
                           header: true,
                           child: Text(
-                            'SSITE',
+                            context.copy('home-banner', 'heading', 'SSITE'),
                             style: TextStyle(
                               color: heroInk,
                               fontSize: narrow
@@ -79,7 +83,11 @@ class _CommunityHero extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Mabalacat City College',
+                          context.copy(
+                            'home-banner',
+                            'campus',
+                            'Mabalacat City College',
+                          ),
                           style: TextStyle(
                             color: heroInk,
                             fontSize: narrow ? 19 : 22,
@@ -87,8 +95,12 @@ class _CommunityHero extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 18),
-                        const Text(
-                          'Catch up on campus stories, student activities, and achievements.',
+                        Text(
+                          context.copy(
+                            'home-banner',
+                            'description',
+                            'Catch up on campus stories, student activities, and achievements.',
+                          ),
                           style: TextStyle(
                             color: Color(0xFF425E69),
                             fontSize: 15,
@@ -121,16 +133,22 @@ class _CommunityHero extends StatelessWidget {
                       padding: const EdgeInsets.all(12),
                       child: Row(
                         children: [
-                          Image.asset(
+                          context.sectionImage(
+                            'home-banner',
+                            'logo_image',
                             width < 768
                                 ? 'assets/images/rawri-community-cutout.png'
                                 : 'assets/images/ssite_logo_cropped.png',
                             width: (width * .18).clamp(56, 80).toDouble(),
                           ),
                           const SizedBox(width: 12),
-                          const Expanded(
+                          Expanded(
                             child: Text(
-                              'Student Society in Information Technology Education',
+                              context.copy(
+                                'home-banner',
+                                'caption',
+                                'Student Society in Information Technology Education',
+                              ),
                               style: TextStyle(
                                 color: Color(0xFF325464),
                                 fontSize: 14,

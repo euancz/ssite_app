@@ -8,6 +8,41 @@ import 'package:ssiteapp/services/cms_api.dart';
 
 void main() {
   testWidgets(
+    'the Markdown toolbar formats the selected text in the post body',
+    (tester) async {
+      final api = CmsApi(
+        client: MockClient(
+          (_) async => http.Response(
+            '{"record":{"content":"Campus news","content_format":"markdown"}}',
+            200,
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AccountTools(
+            api: api,
+            path: 'content/articles/new',
+            onUnauthorized: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final body = tester
+          .widgetList<TextField>(find.byType(TextField))
+          .singleWhere((field) => field.decoration?.labelText == 'Content');
+      body.controller!.selection = const TextSelection(
+        baseOffset: 0,
+        extentOffset: 6,
+      );
+      await tester.tap(find.byTooltip('Format text'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bold'));
+      await tester.pumpAndSettle();
+      expect(body.controller!.text, '**Campus** news');
+    },
+  );
+  testWidgets(
     'notification actions stay with their record and deletion can be canceled',
     (tester) async {
       final writes = <String>[];

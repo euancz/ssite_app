@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'package:http/http.dart' as http;
 import 'package:markdown/markdown.dart' as md;
@@ -8,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 part 'supabase_access.dart';
 part 'hosted_tools.dart';
+part 'site_sections.dart';
 
 String? _url(dynamic value) =>
     value is String && value.isNotEmpty ? resolveCmsImageUrl(value) : null;
@@ -219,6 +222,7 @@ class CmsApi {
     : _client = client ?? http.Client(),
       _customClient = client != null;
   static final CmsApi instance = CmsApi(baseUrl: cmsApiBaseUrl);
+  final siteSections = SiteSections();
   final http.Client _client;
   final bool _customClient;
   bool get supportsWebsite => baseUrl != null || _customClient;
@@ -305,6 +309,9 @@ class CmsApi {
     return response;
   }
 
+  Future<Map<String, int>> notificationCounts() async =>
+      (await _rpc('ssite_app_notification_counts', {})).cast<String, int>();
+
   Future<Map<String, dynamic>> currentUser() async {
     final u = (await _get('auth/me'))['user'] as _Row;
     if (u['avatar'] != null) u['avatar_url'] = _photo(u['avatar']);
@@ -314,13 +321,49 @@ class CmsApi {
   Future<Map<String, dynamic>> toolPage(
     String path,
     Map<String, String> filters,
-  ) async => _toolScreen(path, await _get('tools/$path', filters), filters);
-  Future<String> policyText() async =>
-      'SSITE provides organization updates, activities and resources for the MCC community. Use materials for their intended school purposes and respect authorship and document restrictions. Publishing and administrative tools are limited to assigned roles. Keep your account secure and sign out on shared devices.\n\nSSITE uses your name, school email and Microsoft identifier to identify you. Microsoft handles your password. SSITE creates your account and saves your photo after you accept the terms and privacy policy. You can manage your photo in profile settings. Contact ssite@gmail.com about content, account access, corrections or removal.';
+  ) async {
+    if (path == 'sections' || path.startsWith('sections/')) {
+      final workspace = await _get('tools/workspace');
+      if (workspace['role'] != 'adviser')
+        throw const FormatException('Adviser access required.');
+      await refreshSections();
+      return siteSections.editor(path);
+    }
+    final data = switch (path) {
+      'create' => await _get('tools/workspace'),
+      'history' => await _rpc('ssite_app_activity', {'filters': filters}),
+      'trends' => await _get('tools/history', filters),
+      'drafts' => await _rpc('ssite_app_drafts', {}),
+      _ => await _get('tools/$path', filters),
+    };
+    return _toolScreen(path, data, filters);
+  }
+
+  Future<String> policyText() async {
+    await siteSections.loadDefaults();
+    return siteSections.policyText;
+  }
+
   Future<Map<String, dynamic>> sendAction(
     String path,
     Map<String, dynamic> data,
   ) async {
+    final parts = path.split('/');
+    if (parts.length == 6 &&
+        parts[0] == 'tools' &&
+        parts[1] == 'content' &&
+        parts[3] == 'draft' &&
+        parts[5] == 'delete') {
+      final result = await _rpc('ssite_app_delete_draft', {
+        'module_key': parts[2],
+        'draft_key': parts[4],
+        'expected_version': int.parse(data['version'].toString()),
+      });
+      unawaited(cleanRetiredFiles().catchError((Object _) {}));
+      return result;
+    }
+    if (path.startsWith('tools/sections/'))
+      return _saveSection(path.split('/').last, data);
     final values =
         data.containsKey('attachment') || data.containsKey('draft_id')
         ? await _upload(path, data)

@@ -1,3 +1,4 @@
+import 'widgets/site_content.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app_theme.dart';
@@ -18,6 +19,8 @@ class SSITEApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     title: 'SSITE',
     theme: buildAppTheme(),
+    builder: (context, child) =>
+        SiteContent(sections: CmsApi.instance.siteSections, child: child!),
     home: CmsAppGate(client: client),
   );
 }

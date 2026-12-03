@@ -112,6 +112,8 @@ _Row _toolScreen(String path, _Row data, Map<String, String> filters) {
         );
       }
       if (modules.isNotEmpty) {
+        items.add(_link('Create post', 'create'));
+        items.add(_link('My drafts', 'drafts'));
         items.add({'title': 'Content library', 'rows': modules});
       }
       final tools = [
@@ -120,6 +122,7 @@ _Row _toolScreen(String path, _Row data, Map<String, String> filters) {
           _link('Officer roster', 'roster'),
           _link('Sponsors', 'sponsors'),
         ],
+        if (data['role'] == 'adviser') _link('Edit site sections', 'sections'),
         if (data['members'] is Map) _link('User accounts', 'users'),
       ];
       if (tools.isNotEmpty) items.add({'title': 'Organization', 'rows': tools});
@@ -146,9 +149,87 @@ _Row _toolScreen(String path, _Row data, Map<String, String> filters) {
         });
       }
       break;
-    case 'reviews':
+    case 'create':
+      title = 'Create post';
+      for (final module in (data['modules'] as List).cast<String>()) {
+        items.add(
+          _link(
+            module == 'liquidations'
+                ? 'Transparency'
+                : module[0].toUpperCase() + module.substring(1),
+            'content/$module/new',
+          ),
+        );
+      }
+      break;
+    case 'drafts':
+      title = 'My drafts';
+      final module = filters['module'] ?? '';
+      final sort = filters['sort'] ?? 'recent';
+      controls.addAll([
+        _field('module', module, 'select', [
+          '',
+          ...rows.map((d) => d['module'] as String).toSet(),
+        ]),
+        _field('sort', sort, 'select', ['recent', 'oldest']),
+      ]);
+      for (final draft in (sort == 'oldest' ? rows.reversed : rows).where(
+        (d) =>
+            (module.isEmpty || d['module'] == module) &&
+            matches(d['title'] ?? 'Untitled draft'),
+      )) {
+        items.add(
+          _link(
+            draft['title'] ?? 'Untitled draft',
+            "content/${draft['module']}/draft/${draft['id']}",
+            draft['module'],
+          ),
+        );
+      }
+      break;
     case 'history':
-      title = k == 'reviews' ? 'Reviews' : 'Content activity';
+      title = 'Content activity';
+      controls.addAll([
+        _field('module', filters['module'], 'select', [
+          '',
+          ...(data['modules'] as List).cast<String>(),
+        ]),
+        _field('action', filters['action'], 'select', [
+          '',
+          'posted',
+          'edited',
+          'approved',
+          'rejected',
+        ]),
+        _field('sort', filters['sort'] ?? 'newest', 'select', [
+          'newest',
+          'oldest',
+        ]),
+        _field('days', filters['days'] ?? '30', 'select', ['7', '30']),
+        _field('from', filters['from'], 'date'),
+        _field('to', filters['to'], 'date'),
+        _field('post', filters['post']),
+      ]);
+      items.add(_link('Activity summary', 'trends'));
+      for (final e in rows) {
+        items.add(
+          _link(
+            e['title'] ?? 'Untitled',
+            'content/${e['module']}/${e['id']}',
+            [
+              e['action'],
+              e['actor'],
+              e['occurred_at'],
+              e['reason'],
+            ].whereType<String>().where((s) => s.isNotEmpty).join(' \u00b7 '),
+          ),
+        );
+      }
+      if (rows.isEmpty) items.add({'title': 'No matching activity'});
+      break;
+    case 'reviews':
+    case 'trends':
+      title = k == 'reviews' ? 'Reviews' : 'Activity summary';
       final mod = filters['module'] ?? '',
           state = filters['status'] ?? (k == 'reviews' ? 'pending' : '');
       final modules = (data['modules'] as List).cast<String>(),
@@ -161,7 +242,7 @@ _Row _toolScreen(String path, _Row data, Map<String, String> filters) {
           'approved',
           'rejected',
         ]),
-        if (k == 'history') _field('days', days, 'select', ['7', '30']),
+        if (k == 'trends') _field('days', days, 'select', ['7', '30']),
       ]);
       final posts = _rows(
             data['records'],
@@ -248,6 +329,12 @@ _Row _toolScreen(String path, _Row data, Map<String, String> filters) {
       break;
     case 'notifications':
       title = 'Notifications';
+      controls.add(
+        _field('filter', filters['filter'] ?? 'all', 'select', [
+          'all',
+          'unread',
+        ]),
+      );
       if (rows.any((x) => x['read_at'] == null)) {
         items.add(_act('Mark all as read', 'notifications/read-all'));
       }
@@ -259,10 +346,17 @@ _Row _toolScreen(String path, _Row data, Map<String, String> filters) {
         'liquidation': 'liquidations',
       };
       for (final n in rows) {
+        if (filters['filter'] == 'unread' && n['read_at'] != null) continue;
         final d = n['data'];
+        if (!matches(d)) continue;
         items.add({
+          if (n['read_at'] == null) 'read': "notifications/${n['id']}/read",
           'title': d['message'] ?? 'Notification',
-          'detail': d['title'] ?? '',
+          'detail': [
+            d['title'],
+            d['actor_name'],
+            d['rejection_reason'],
+          ].whereType<String>().join('\n'),
           if (kinds.containsKey(d['post_type']) && d['post_id'] != null)
             'path': "post/${kinds[d['post_type']]}/${d['post_id']}",
           'actions': [
@@ -289,7 +383,15 @@ _Row _toolScreen(String path, _Row data, Map<String, String> filters) {
     case 'users':
       title = m.isEmpty ? 'User accounts' : r['name'];
       if (m.isEmpty) {
-        for (final t in rows) {
+        final role = filters['role'] ?? '';
+        controls.add(
+          _field('role', role, 'select', [
+            '',
+            ...rows.map((r) => r['role'] as String).toSet(),
+            if (role.isNotEmpty && !rows.any((r) => r['role'] == role)) role,
+          ]),
+        );
+        for (final t in rows.where((r) => role.isEmpty || r['role'] == role)) {
           items.add(
             _link(
               t['name'],
@@ -330,13 +432,56 @@ _Row _toolScreen(String path, _Row data, Map<String, String> filters) {
       final roster = k == 'roster';
       title = roster ? 'Officer roster' : 'Sponsors';
       if (m.isEmpty) {
+        final visibility = filters['visibility'] ?? '';
+        final sort = filters['sort'] ?? 'display';
+        final yearFilter = filters['academic_year'] ?? '';
+        if (roster) {
+          controls.add(
+            _field('academic_year', yearFilter, 'select', [
+              '',
+              ...rows.map((r) => r['academic_year'] as String).toSet(),
+            ]),
+          );
+        } else {
+          controls.addAll([
+            _field('visibility', visibility, 'select', [
+              '',
+              'visible',
+              'hidden',
+            ]),
+            _field('sort', sort, 'select', ['display', 'name', 'recent']),
+          ]);
+        }
+        final entries = rows
+            .where(
+              (r) =>
+                  matches([r['name'], r['description'], r['position']]) &&
+                  (roster
+                      ? yearFilter.isEmpty || yearFilter == r['academic_year']
+                      : visibility.isEmpty ||
+                            (visibility == 'visible') ==
+                                (r['is_active'] == true)),
+            )
+            .toList();
+        if (sort == 'name')
+          entries.sort(
+            (a, b) => a['name'].toString().toLowerCase().compareTo(
+              b['name'].toString().toLowerCase(),
+            ),
+          );
+        if (sort == 'recent')
+          entries.sort(
+            (a, b) => b['created_at'].toString().compareTo(
+              a['created_at'].toString(),
+            ),
+          );
         items.addAll([
           _link('Add entry', '$k/new'),
           if (roster)
             _act('Copy previous year', 'roster/copy', [
               _field('academic_year', ay),
             ]),
-          for (final t in rows)
+          for (final t in entries)
             _link(
               t['name'],
               '$k/${t['id']}',
@@ -478,7 +623,12 @@ _Row _toolScreen(String path, _Row data, Map<String, String> filters) {
           'draft': !existing,
           'preview': !doc,
         });
-        if (d != null) items.add(_act('Delete draft', '$path/delete'));
+        if (d != null)
+          items.add(
+            _act('Delete draft', '$path/delete', [
+              _field('version', d['lock_version'], 'hidden'),
+            ]),
+          );
         if (existing) {
           final actions = <_Row>[];
           for (final op in [
@@ -504,12 +654,40 @@ _Row _toolScreen(String path, _Row data, Map<String, String> filters) {
             'rows': actions,
           });
           final versions = <_Row>[];
-          for (final v in _rows(data['versions'])) {
+          final revisions = _rows(data['versions']);
+          for (final (index, v) in revisions.indexed) {
+            final snapshot = v['snapshot'] as Map;
+            final previous =
+                revisions.elementAtOrNull(index + 1)?['snapshot'] as Map?;
+            final changed = [
+              for (final field in ['title', 'content', 'description'])
+                if (previous != null && previous[field] != snapshot[field])
+                  {
+                    'title': field,
+                    'detail':
+                        'Before\n${previous[field] ?? ''}\n\nAfter\n${snapshot[field] ?? ''}',
+                  },
+            ];
             versions.add({
-              'title': "${v['kind']} · ${v['editor_name'] ?? ''}",
-              'detail': (v['snapshot'] as Map).entries
-                  .map((e) => '${e.key}: ${e.value ?? ''}')
-                  .join('\n'),
+              'title': "${v['kind']} \u00b7 ${v['editor_name'] ?? ''}",
+              'collapsed': true,
+              'rows': [
+                {
+                  'title': 'Snapshot',
+                  'detail': snapshot.entries
+                      .map((e) => '${e.key}: ${e.value ?? ''}')
+                      .join('\n'),
+                },
+                if (previous != null)
+                  {
+                    'title': 'Compare with previous version',
+                    'rows': changed.isEmpty
+                        ? [
+                            {'title': 'No title or body changes'},
+                          ]
+                        : changed,
+                  },
+              ],
             });
           }
           if (versions.isNotEmpty) {
@@ -528,6 +706,8 @@ _Row _toolScreen(String path, _Row data, Map<String, String> filters) {
   return {
     'title': title,
     'items': items,
+    if (k == 'history') 'page': data['page'],
+    if (k == 'history') 'more': data['more'],
     if (controls.isNotEmpty) 'filters': controls,
   };
 }

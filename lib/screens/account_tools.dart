@@ -6,6 +6,9 @@ import 'package:markdown/markdown.dart' as md;
 import 'package:pdfrx/pdfrx.dart';
 import '../services/cms_api.dart';
 import '../app_theme.dart';
+import 'auth/login_screen.dart';
+
+part 'markdown_field.dart';
 
 typedef _Data = Map<String, dynamic>;
 
@@ -129,21 +132,31 @@ class _AccountToolsState extends State<AccountTools> {
             for (final f in controls)
               Padding(
                 padding: const EdgeInsets.only(bottom: 14),
-                child: DropdownButtonFormField<String>(
-                  isExpanded: true,
-                  initialValue: draft[f['key']],
-                  decoration: InputDecoration(labelText: _fieldLabel(f)),
-                  items: [
-                    for (final choice in (f['choices'] as List).cast<String>())
-                      DropdownMenuItem(
-                        value: choice,
-                        child: Text(choice.isEmpty ? 'All' : choice),
+                child: f['choices'] == null
+                    ? TextFormField(
+                        initialValue: draft[f['key']],
+                        decoration: InputDecoration(
+                          labelText: _fieldLabel(f),
+                          hintText: f['type'] == 'date' ? 'YYYY-MM-DD' : null,
+                        ),
+                        onChanged: (v) => draft[f['key']] = v.trim(),
+                      )
+                    : DropdownButtonFormField<String>(
+                        isExpanded: true,
+                        initialValue: draft[f['key']],
+                        decoration: InputDecoration(labelText: _fieldLabel(f)),
+                        items: [
+                          for (final choice
+                              in (f['choices'] as List).cast<String>())
+                            DropdownMenuItem(
+                              value: choice,
+                              child: Text(choice.isEmpty ? 'All' : choice),
+                            ),
+                        ],
+                        onChanged: (v) {
+                          if (v != null) draft[f['key']] = v;
+                        },
                       ),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) draft[f['key']] = v;
-                  },
-                ),
               ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
@@ -155,11 +168,17 @@ class _AccountToolsState extends State<AccountTools> {
     );
     if (mounted && applied == true) {
       setState(() {
+        filters.remove('page');
         filters.addAll(draft);
         page = load();
       });
     }
   }
+
+  void changePage(int number) => setState(() {
+    filters['page'] = number.toString();
+    page = load();
+  });
 
   final pendingActions = <String>{};
   Future<void> notificationAction(_Data action) async {
@@ -227,6 +246,39 @@ class _AccountToolsState extends State<AccountTools> {
       );
     }
     final String? target = row['path'];
+    if (target == 'landing-preview') {
+      return ListTile(
+        leading: const Icon(Icons.preview_outlined),
+        title: Text(title),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            builder: (ctx) => Scaffold(
+              appBar: AppBar(title: const Text('Landing preview')),
+              body: LoginScreen(
+                onSignIn: () async => Navigator.pop(ctx),
+                onPolicies: () => showDialog<void>(
+                  context: ctx,
+                  builder: (dialog) => AlertDialog(
+                    title: const Text('Terms & privacy'),
+                    content: SingleChildScrollView(
+                      child: Text(widget.api.siteSections.policyText),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialog),
+                        child: const Text('Close'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     if (target != null && (target.endsWith('/new') || target == 'reviews')) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 8),
@@ -297,7 +349,26 @@ class _AccountToolsState extends State<AccountTools> {
           ? () => attachment(row)
           : target == null
           ? null
-          : () => go(target),
+          : () async {
+              if (row['read'] case final String route) {
+                if (!pendingActions.add(route)) return;
+                try {
+                  await widget.api.sendAction('tools/$route', {});
+                } on CmsUnauthorized {
+                  if (mounted) widget.onUnauthorized();
+                  return;
+                } catch (e) {
+                  if (mounted)
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(e.toString())));
+                  return;
+                } finally {
+                  pendingActions.remove(route);
+                }
+              }
+              if (mounted) go(target);
+            },
     );
   }
 
@@ -318,6 +389,12 @@ class _AccountToolsState extends State<AccountTools> {
           appBar: AppBar(
             title: Text(data?['title'] ?? 'SSITE'),
             actions: [
+              if (path.startsWith('sections/'))
+                IconButton(
+                  tooltip: 'Reload saved section',
+                  onPressed: () => go(path),
+                  icon: const Icon(Icons.refresh),
+                ),
               if (path == 'onboarding')
                 TextButton(
                   onPressed: widget.onUnauthorized,
@@ -356,7 +433,9 @@ class _AccountToolsState extends State<AccountTools> {
                             ScrollViewKeyboardDismissBehavior.onDrag,
                         padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
                         children: [
-                          if (path == 'users' || data?['filters'] != null)
+                          if (path == 'users' ||
+                              path == 'drafts' ||
+                              data?['filters'] != null)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 12),
                               child: Row(
@@ -370,6 +449,7 @@ class _AccountToolsState extends State<AccountTools> {
                                         prefixIcon: Icon(Icons.search),
                                       ),
                                       onFieldSubmitted: (v) => setState(() {
+                                        filters.remove('page');
                                         filters['q'] = v.trim();
                                         page = load();
                                       }),
@@ -403,6 +483,25 @@ class _AccountToolsState extends State<AccountTools> {
                           for (final row
                               in (data['items'] as List).cast<_Data>())
                             toolRow(row),
+                          if (data['page'] case final int number)
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                TextButton(
+                                  onPressed: number > 1
+                                      ? () => changePage(number - 1)
+                                      : null,
+                                  child: const Text('Previous'),
+                                ),
+                                Text('Page $number'),
+                                TextButton(
+                                  onPressed: data['more'] == true
+                                      ? () => changePage(number + 1)
+                                      : null,
+                                  child: const Text('Next'),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
                     ),
@@ -474,8 +573,16 @@ class _ActionFormState extends State<_ActionForm> {
       error = null;
     });
     try {
+      final values = Map<String, dynamic>.from(fields);
+      if (widget.action['changes_only'] == true) {
+        for (final field in (widget.action['fields'] as List).cast<_Data>()) {
+          if (field['type'] != 'hidden' &&
+              field['value'] == values[field['key']])
+            values.remove(field['key']);
+        }
+      }
       await widget.submit(widget.action['submit'], {
-        ...fields,
+        ...values,
         if (draft) 'as_draft': true,
       });
     } on CmsUnauthorized {
@@ -491,12 +598,19 @@ class _ActionFormState extends State<_ActionForm> {
     try {
       final files = await FilePicker.pickFiles(
         type: FileType.custom,
-        allowedExtensions: pdf ? ['pdf'] : ['jpg', 'jpeg', 'png'],
+        allowedExtensions: pdf
+            ? ['pdf']
+            : ['jpg', 'jpeg', 'png', if (key.endsWith('_image')) 'webp'],
       );
       if (files.isEmpty) return;
       final file = files.first;
-      if (await file.xFile.length() > (pdf ? 10 : 2) * 1024 * 1024) {
-        throw FormatException('Choose a file up to ${pdf ? 10 : 2} MB.');
+      final limit = pdf
+          ? 10
+          : key.endsWith('_image')
+          ? 4
+          : 2;
+      if (await file.xFile.length() > limit * 1024 * 1024) {
+        throw FormatException('Choose a file up to $limit MB.');
       }
       final bytes = await file.xFile.readAsBytes();
       if (mounted) {
@@ -525,7 +639,11 @@ class _ActionFormState extends State<_ActionForm> {
         icon: const Icon(Icons.attach_file),
         label: Text(
           fields[key]?['name'] ??
-              (type == 'pdf' ? 'Select PDF' : 'Select photo'),
+              (type == 'pdf'
+                  ? 'Select PDF'
+                  : key.endsWith('_image')
+                  ? 'Choose $label'
+                  : 'Select photo'),
         ),
       );
     }
@@ -574,6 +692,15 @@ class _ActionFormState extends State<_ActionForm> {
               ),
             ),
         ],
+        onChanged: (v) => setState(() => fields[key] = v),
+      );
+    }
+    if (type == 'long' && fields.containsKey('content_format')) {
+      return _MarkdownField(
+        key: ValueKey(key),
+        label: label,
+        value: fields[key]?.toString() ?? '',
+        formatted: fields['content_format'] == 'markdown',
         onChanged: (v) => fields[key] = v,
       );
     }
@@ -594,12 +721,7 @@ class _ActionFormState extends State<_ActionForm> {
     final visible = (widget.action['fields'] as List? ?? [])
         .cast<_Data>()
         .where((f) => f['type'] != 'hidden');
-    const secondaryKeys = {
-      'content_format',
-      'sort_order',
-      'is_active',
-      'remove_logo',
-    };
+    const secondaryKeys = {'sort_order', 'is_active', 'remove_logo'};
     final secondary = visible
         .where((f) => secondaryKeys.contains(f['key']))
         .toList();
@@ -643,7 +765,14 @@ class _ActionFormState extends State<_ActionForm> {
                           title: Text(fields['title'] ?? 'Preview'),
                           content: SingleChildScrollView(
                             child: fields['content_format'] == 'markdown'
-                                ? Html(data: md.markdownToHtml(body))
+                                ? Html(
+                                    data: md.markdownToHtml(
+                                      body,
+                                      extensionSet:
+                                          md.ExtensionSet.gitHubFlavored,
+                                      encodeHtml: true,
+                                    ),
+                                  )
                                 : Text(body),
                           ),
                           actions: [

@@ -73,6 +73,7 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
+    - assets/site_sections.json
     - assets/heroes/
     - assets/images/ssite_logo.png
     - assets/images/ssite_logo_cropped.png
