@@ -1,0 +1,32 @@
+name: Verify submitted APK
+on:
+  push:
+    branches: [submission/elec312-20261203]
+    paths: [.github/workflows/verify-submitted-apk.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47073557810
+          name: SSITE-Android-APK
+      - name: Enable hardware acceleration
+        run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          target: default
+          arch: x86_64
+          force-avd-creation: true
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none -memory 2048
+          script: |
+            adb install -r app-release.apk
+            adb shell am start -W -n com.example.ssiteapp/.MainActivity
+            sleep 5
+            adb shell pidof com.example.ssiteapp
